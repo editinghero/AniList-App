@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">AniList</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_anime">Anime</string>
+    <string name="nav_manga">Manga</string>
+    <string name="nav_notification">Notification</string>
+    <string name="nav_forum">Forum</string>
+    <string name="brand_ani">ani</string>
+    <string name="brand_list">list</string>
+    <string name="cd_forum">Forum</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_profile">Profile</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_offline_icon">Connection unavailable</string>
+    <string name="cd_retry_icon">Retry</string>
+    <string name="offline_title">You are offline</string>
+    <string name="offline_subtitle">Check your connection and try again.</string>
+    <string name="error_title">Could not load AniList</string>
+    <string name="error_subtitle">The page took too long or failed to respond.</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_open_browser">Open in browser</string>
+    <string name="action_sign_in">Sign in</string>
+    <string name="download_saved">Saved to Downloads</string>
+    <string name="download_failed">Download failed</string>
+</resources>

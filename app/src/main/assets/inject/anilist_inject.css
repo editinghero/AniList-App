@@ -1,0 +1,1057 @@
+:root {
+  --al-top-inset: 72px;
+  --al-bottom-inset: 94px;
+  --al-status-inset: 28px;
+  --al-accent-rgb: 2, 169, 255;
+  --al-accent-dim-rgb: 2, 136, 209;
+  --al-veil-rgb: 9, 14, 22;
+}
+
+html, body {
+  -webkit-tap-highlight-color: transparent !important;
+  overscroll-behavior-y: none !important;
+}
+
+#nav,
+.nav-unscoped,
+#app > .mobile-nav,
+body > .mobile-nav,
+.nav-wrap > .mobile-nav {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}
+
+.page-content {
+  margin-top: 0 !important;
+  padding-top: calc(var(--al-status-inset) + 6px) !important;
+  padding-bottom: var(--al-bottom-inset) !important;
+  min-height: 100vh !important;
+}
+
+body.al-top-bar-space .page-content {
+  padding-top: calc(var(--al-top-inset) + 2px) !important;
+}
+
+body.al-has-hero .page-content {
+  padding-top: 0 !important;
+}
+
+body.al-landing-page .page-content {
+  padding-top: 0 !important;
+}
+
+body.al-landing-page .landing {
+  padding-top: calc(var(--al-top-inset) + 4px) !important;
+}
+
+.footer {
+  padding-bottom: calc(var(--al-bottom-inset) + 16px) !important;
+}
+
+#al-top-blur-veil {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--al-top-inset) + 12px);
+  pointer-events: none;
+  z-index: 9996;
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--al-veil-rgb), 0.46) 0%,
+    rgba(var(--al-veil-rgb), 0.20) 58%,
+    rgba(var(--al-veil-rgb), 0) 100%
+  );
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 52%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 0%, black 52%, transparent 100%);
+  transition: height 220ms ease, opacity 220ms ease;
+}
+
+#al-top-blur-veil.al-veil-compact {
+  height: calc(var(--al-status-inset) + 10px);
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--al-veil-rgb), 0.34) 0%,
+    rgba(var(--al-veil-rgb), 0) 100%
+  );
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+}
+
+#al-bottom-blur-veil {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--al-bottom-inset) + 12px);
+  pointer-events: none;
+  z-index: 9996;
+  background: linear-gradient(
+    to top,
+    rgba(var(--al-veil-rgb), 0.50) 0%,
+    rgba(var(--al-veil-rgb), 0.22) 58%,
+    rgba(var(--al-veil-rgb), 0) 100%
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-mask-image: linear-gradient(to top, black 0%, black 50%, transparent 100%);
+  mask-image: linear-gradient(to top, black 0%, black 50%, transparent 100%);
+}
+
+#al-top-pill-blur,
+#al-bottom-pill-blur {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  border-radius: 9999px;
+  -webkit-backdrop-filter: blur(30px) saturate(185%);
+  backdrop-filter: blur(30px) saturate(185%);
+  background: transparent;
+  will-change: transform, opacity;
+  transition: opacity 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#al-top-pill-blur.al-pill-hidden {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+#al-bottom-pill-blur.al-pill-hidden {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+::-webkit-scrollbar {
+  width: 3px !important;
+  height: 3px !important;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--al-accent-rgb), 0.62) !important;
+  border-radius: 999px !important;
+}
+
+::selection {
+  background: rgba(var(--al-accent-rgb), 0.30) !important;
+}
+
+html[data-al-theme],
+html[data-al-theme] body,
+body[data-al-theme] {
+  background-color: var(--al-bg-hex) !important;
+  color: rgb(var(--color-text)) !important;
+}
+
+html[data-al-theme] *:not(.color-preview):not(.color),
+body[data-al-theme] *:not(.color-preview):not(.color) {
+  --color-blue: var(--al-accent-rgb) !important;
+  --color-blue-dim: var(--al-accent-dim-rgb) !important;
+}
+
+body[data-al-theme] #nprogress .bar,
+body[data-al-theme] .nprogress .bar,
+body[data-al-theme] .nuxt-progress,
+body[data-al-theme] .progress-bar,
+body[data-al-theme] .loading-bar,
+body[data-al-theme] .load-bar,
+body[data-al-theme] .vue-progress-bar,
+body[data-al-theme] .__cov-progress,
+body[data-al-theme] > .progress,
+body[data-al-theme] #app > .progress,
+body[data-al-theme] [data-al-spa-loader="1"] {
+  background: rgb(var(--al-accent-rgb)) !important;
+  background-color: rgb(var(--al-accent-rgb)) !important;
+  background-image: none !important;
+}
+
+body[data-al-theme] #nprogress .peg,
+body[data-al-theme] .nprogress .peg {
+  box-shadow: 0 0 10px rgb(var(--al-accent-rgb)), 0 0 5px rgb(var(--al-accent-rgb)) !important;
+}
+
+body[data-al-theme] #nprogress .spinner-icon {
+  border-top-color: rgb(var(--al-accent-rgb)) !important;
+  border-left-color: rgb(var(--al-accent-rgb)) !important;
+}
+
+body[data-al-theme] .footer,
+body[data-al-theme] .header-wrap,
+body[data-al-theme] .nav-wrap {
+  background-color: var(--al-footer-hex) !important;
+}
+
+body[data-al-theme] .footer h2,
+body[data-al-theme] .footer .al-custom-theme-heading {
+  color: rgb(var(--al-accent-rgb)) !important;
+}
+
+body[data-al-theme] .el-dialog,
+body[data-al-theme] .el-select-dropdown,
+body[data-al-theme] .el-dropdown-menu,
+body[data-al-theme] .el-popper,
+body[data-al-theme] .list-editor-wrap .list-editor {
+  background-color: var(--al-surface-hex) !important;
+  border-color: var(--al-border-color) !important;
+}
+
+body[data-al-theme] .el-input__inner,
+body[data-al-theme] .el-textarea__inner,
+body[data-al-theme] input,
+body[data-al-theme] textarea {
+  background-color: var(--al-input-hex) !important;
+  color: rgb(var(--color-text)) !important;
+  border-color: var(--al-border-color) !important;
+}
+
+body[data-al-theme] input::placeholder,
+body[data-al-theme] textarea::placeholder,
+body[data-al-theme] .el-input__inner::placeholder,
+body[data-al-theme] .el-textarea__inner::placeholder {
+  color: rgb(var(--color-text-lighter)) !important;
+  opacity: 0.88 !important;
+}
+
+body[data-al-theme] .el-slider__bar,
+body[data-al-theme] .progress .bar,
+body[data-al-theme] .el-progress-bar__inner,
+body[data-al-theme] .el-switch.is-checked .el-switch__core {
+  background-color: rgb(var(--al-accent-rgb)) !important;
+  border-color: rgb(var(--al-accent-rgb)) !important;
+}
+
+body[data-al-theme][data-al-mode="light"] .el-input__inner,
+body[data-al-theme][data-al-mode="light"] .el-textarea__inner,
+body[data-al-theme][data-al-mode="light"] .activity-edit .input textarea,
+body[data-al-theme][data-al-mode="light"] .markdown-editor textarea {
+  background-color: var(--al-input-hex) !important;
+  border: 1px solid var(--al-border-color) !important;
+}
+
+body[data-al-theme][data-al-mode="light"] .footer,
+body[data-al-theme][data-al-mode="light"] .footer a {
+  color: rgb(var(--color-text-light)) !important;
+}
+
+body[data-al-theme][data-al-mode="light"] .footer a:hover {
+  color: rgb(var(--al-accent-rgb)) !important;
+}
+
+html[data-al-theme="amoled"], html[data-al-theme="amoled"] body, body[data-al-theme="amoled"] {
+  --al-bg-hex: #000000;
+  --al-surface-hex: #0B0B0F;
+  --al-input-hex: #121218;
+  --al-footer-hex: #050507;
+  --al-border-color: rgba(255, 255, 255, 0.09);
+  --al-accent-rgb: 2, 169, 255;
+  --al-accent-dim-rgb: 2, 136, 209;
+  --al-veil-rgb: 0, 0, 0;
+  --color-background: 0, 0, 0 !important;
+  --color-foreground: 11, 11, 15 !important;
+  --color-foreground-grey: 17, 17, 23 !important;
+  --color-foreground-grey-dark: 22, 22, 29 !important;
+  --color-foreground-blue: 14, 17, 24 !important;
+  --color-foreground-blue-dark: 8, 10, 14 !important;
+  --color-background-blue-dark: 0, 0, 0 !important;
+  --color-overlay: 0, 0, 0 !important;
+  --color-shadow: 0, 0, 0 !important;
+  --color-shadow-dark: 0, 0, 0 !important;
+  --color-shadow-blue: 0, 0, 0 !important;
+  --color-text: 240, 243, 248 !important;
+  --color-text-light: 162, 170, 184 !important;
+  --color-text-lighter: 118, 126, 140 !important;
+  --color-blue: 2, 169, 255 !important;
+  --color-blue-dim: 2, 136, 209 !important;
+  --color-gray-100: 10, 10, 13 !important;
+  --color-gray-200: 16, 16, 21 !important;
+  --color-gray-300: 26, 26, 33 !important;
+  --color-gray-400: 45, 45, 56 !important;
+  --color-gray-600: 150, 158, 172 !important;
+  --color-gray-700: 192, 199, 212 !important;
+  --color-gray-800: 226, 231, 240 !important;
+  --color-gray-900: 245, 247, 252 !important;
+}
+
+html[data-al-theme="catppuccin"], html[data-al-theme="catppuccin"] body, body[data-al-theme="catppuccin"] {
+  --al-bg-hex: #181825;
+  --al-surface-hex: #1E1E2E;
+  --al-input-hex: #313244;
+  --al-footer-hex: #11111B;
+  --al-border-color: rgba(203, 166, 247, 0.16);
+  --al-accent-rgb: 203, 166, 247;
+  --al-accent-dim-rgb: 180, 190, 254;
+  --al-veil-rgb: 24, 24, 37;
+  --color-background: 24, 24, 37 !important;
+  --color-foreground: 30, 30, 46 !important;
+  --color-foreground-grey: 42, 43, 61 !important;
+  --color-foreground-grey-dark: 49, 50, 68 !important;
+  --color-foreground-blue: 36, 36, 54 !important;
+  --color-foreground-blue-dark: 24, 24, 37 !important;
+  --color-background-blue-dark: 17, 17, 27 !important;
+  --color-overlay: 17, 17, 27 !important;
+  --color-shadow: 17, 17, 27 !important;
+  --color-shadow-dark: 11, 11, 19 !important;
+  --color-shadow-blue: 17, 17, 27 !important;
+  --color-text: 205, 214, 244 !important;
+  --color-text-light: 166, 173, 200 !important;
+  --color-text-lighter: 147, 153, 178 !important;
+  --color-blue: 203, 166, 247 !important;
+  --color-blue-dim: 180, 190, 254 !important;
+  --color-gray-100: 24, 24, 37 !important;
+  --color-gray-200: 30, 30, 46 !important;
+  --color-gray-300: 49, 50, 68 !important;
+  --color-gray-400: 69, 71, 90 !important;
+  --color-gray-600: 147, 153, 178 !important;
+  --color-gray-700: 166, 173, 200 !important;
+  --color-gray-800: 186, 194, 222 !important;
+  --color-gray-900: 205, 214, 244 !important;
+}
+
+html[data-al-theme="espresso"], html[data-al-theme="espresso"] body, body[data-al-theme="espresso"] {
+  --al-bg-hex: #13100E;
+  --al-surface-hex: #1C1714;
+  --al-input-hex: #26201B;
+  --al-footer-hex: #0E0B09;
+  --al-border-color: rgba(229, 133, 83, 0.16);
+  --al-accent-rgb: 229, 133, 83;
+  --al-accent-dim-rgb: 244, 184, 96;
+  --al-veil-rgb: 19, 16, 14;
+  --color-background: 19, 16, 14 !important;
+  --color-foreground: 28, 23, 20 !important;
+  --color-foreground-grey: 38, 32, 27 !important;
+  --color-foreground-grey-dark: 48, 40, 34 !important;
+  --color-foreground-blue: 38, 32, 27 !important;
+  --color-foreground-blue-dark: 22, 18, 15 !important;
+  --color-background-blue-dark: 14, 11, 9 !important;
+  --color-overlay: 14, 11, 9 !important;
+  --color-shadow: 10, 8, 6 !important;
+  --color-shadow-dark: 8, 6, 4 !important;
+  --color-shadow-blue: 10, 8, 6 !important;
+  --color-text: 245, 235, 228 !important;
+  --color-text-light: 196, 179, 168 !important;
+  --color-text-lighter: 170, 152, 140 !important;
+  --color-blue: 229, 133, 83 !important;
+  --color-blue-dim: 244, 184, 96 !important;
+  --color-gray-100: 22, 18, 15 !important;
+  --color-gray-200: 30, 25, 21 !important;
+  --color-gray-300: 48, 40, 34 !important;
+  --color-gray-400: 74, 62, 53 !important;
+  --color-gray-600: 170, 152, 140 !important;
+  --color-gray-700: 196, 179, 168 !important;
+  --color-gray-800: 224, 212, 204 !important;
+  --color-gray-900: 245, 235, 228 !important;
+}
+
+html[data-al-theme="vice"], html[data-al-theme="vice"] body, body[data-al-theme="vice"] {
+  --al-bg-hex: #1C1C34;
+  --al-surface-hex: #29294A;
+  --al-input-hex: #323257;
+  --al-footer-hex: #151529;
+  --al-border-color: rgba(255, 178, 198, 0.18);
+  --al-accent-rgb: 255, 178, 198;
+  --al-accent-dim-rgb: 235, 145, 175;
+  --al-veil-rgb: 28, 28, 52;
+  --color-background: 28, 28, 52 !important;
+  --color-foreground: 41, 41, 74 !important;
+  --color-foreground-grey: 50, 50, 87 !important;
+  --color-foreground-grey-dark: 57, 57, 97 !important;
+  --color-foreground-blue: 50, 50, 87 !important;
+  --color-foreground-blue-dark: 32, 32, 60 !important;
+  --color-background-blue-dark: 21, 21, 41 !important;
+  --color-overlay: 21, 21, 41 !important;
+  --color-shadow: 16, 16, 32 !important;
+  --color-shadow-dark: 12, 12, 24 !important;
+  --color-shadow-blue: 16, 16, 32 !important;
+  --color-text: 247, 245, 255 !important;
+  --color-text-light: 205, 199, 232 !important;
+  --color-text-lighter: 184, 177, 215 !important;
+  --color-blue: 255, 178, 198 !important;
+  --color-blue-dim: 235, 145, 175 !important;
+  --color-gray-100: 30, 30, 56 !important;
+  --color-gray-200: 41, 41, 74 !important;
+  --color-gray-300: 57, 57, 97 !important;
+  --color-gray-400: 81, 72, 109 !important;
+  --color-gray-600: 184, 177, 215 !important;
+  --color-gray-700: 210, 205, 235 !important;
+  --color-gray-800: 232, 229, 248 !important;
+  --color-gray-900: 247, 245, 255 !important;
+}
+
+html[data-al-theme="noir"], html[data-al-theme="noir"] body, body[data-al-theme="noir"] {
+  --al-bg-hex: #0D0D0D;
+  --al-surface-hex: #151515;
+  --al-input-hex: #212121;
+  --al-footer-hex: #080808;
+  --al-border-color: rgba(255, 80, 124, 0.16);
+  --al-accent-rgb: 255, 80, 124;
+  --al-accent-dim-rgb: 224, 62, 102;
+  --al-veil-rgb: 13, 13, 13;
+  --color-background: 13, 13, 13 !important;
+  --color-foreground: 21, 21, 21 !important;
+  --color-foreground-grey: 33, 33, 33 !important;
+  --color-foreground-grey-dark: 42, 42, 42 !important;
+  --color-foreground-blue: 33, 33, 33 !important;
+  --color-foreground-blue-dark: 17, 17, 17 !important;
+  --color-background-blue-dark: 8, 8, 8 !important;
+  --color-overlay: 8, 8, 8 !important;
+  --color-shadow: 0, 0, 0 !important;
+  --color-shadow-dark: 0, 0, 0 !important;
+  --color-shadow-blue: 0, 0, 0 !important;
+  --color-text: 248, 234, 221 !important;
+  --color-text-light: 194, 182, 172 !important;
+  --color-text-lighter: 154, 144, 136 !important;
+  --color-blue: 255, 80, 124 !important;
+  --color-blue-dim: 224, 62, 102 !important;
+  --color-gray-100: 15, 15, 15 !important;
+  --color-gray-200: 25, 25, 25 !important;
+  --color-gray-300: 42, 42, 42 !important;
+  --color-gray-400: 66, 60, 62 !important;
+  --color-gray-600: 154, 144, 136 !important;
+  --color-gray-700: 194, 182, 172 !important;
+  --color-gray-800: 226, 214, 202 !important;
+  --color-gray-900: 248, 234, 221 !important;
+}
+
+html[data-al-theme="velvet"], html[data-al-theme="velvet"] body, body[data-al-theme="velvet"] {
+  --al-bg-hex: #212121;
+  --al-surface-hex: #262626;
+  --al-input-hex: #333333;
+  --al-footer-hex: #191919;
+  --al-border-color: rgba(255, 193, 123, 0.16);
+  --al-accent-rgb: 255, 193, 123;
+  --al-accent-dim-rgb: 219, 174, 194;
+  --al-veil-rgb: 33, 33, 33;
+  --color-background: 33, 33, 33 !important;
+  --color-foreground: 38, 38, 38 !important;
+  --color-foreground-grey: 51, 51, 51 !important;
+  --color-foreground-grey-dark: 58, 58, 58 !important;
+  --color-foreground-blue: 51, 48, 56 !important;
+  --color-foreground-blue-dark: 35, 35, 35 !important;
+  --color-background-blue-dark: 25, 25, 25 !important;
+  --color-overlay: 20, 20, 20 !important;
+  --color-shadow: 14, 14, 14 !important;
+  --color-shadow-dark: 10, 10, 10 !important;
+  --color-shadow-blue: 14, 14, 14 !important;
+  --color-text: 243, 243, 243 !important;
+  --color-text-light: 192, 192, 192 !important;
+  --color-text-lighter: 163, 163, 163 !important;
+  --color-blue: 255, 193, 123 !important;
+  --color-blue-dim: 219, 174, 194 !important;
+  --color-gray-100: 34, 34, 34 !important;
+  --color-gray-200: 44, 44, 44 !important;
+  --color-gray-300: 58, 58, 58 !important;
+  --color-gray-400: 84, 84, 84 !important;
+  --color-gray-600: 163, 163, 163 !important;
+  --color-gray-700: 196, 196, 196 !important;
+  --color-gray-800: 222, 222, 222 !important;
+  --color-gray-900: 243, 243, 243 !important;
+}
+
+html[data-al-theme="budou"], html[data-al-theme="budou"] body, body[data-al-theme="budou"] {
+  --al-bg-hex: #14111A;
+  --al-surface-hex: #1F1A27;
+  --al-input-hex: #272231;
+  --al-footer-hex: #0F0C14;
+  --al-border-color: rgba(193, 159, 233, 0.16);
+  --al-accent-rgb: 193, 159, 233;
+  --al-accent-dim-rgb: 164, 128, 210;
+  --al-veil-rgb: 20, 17, 26;
+  --color-background: 20, 17, 26 !important;
+  --color-foreground: 31, 26, 39 !important;
+  --color-foreground-grey: 39, 34, 49 !important;
+  --color-foreground-grey-dark: 48, 42, 59 !important;
+  --color-foreground-blue: 39, 34, 49 !important;
+  --color-foreground-blue-dark: 24, 20, 31 !important;
+  --color-background-blue-dark: 15, 12, 20 !important;
+  --color-overlay: 15, 12, 20 !important;
+  --color-shadow: 10, 8, 14 !important;
+  --color-shadow-dark: 8, 6, 11 !important;
+  --color-shadow-blue: 10, 8, 14 !important;
+  --color-text: 233, 230, 239 !important;
+  --color-text-light: 184, 180, 194 !important;
+  --color-text-lighter: 154, 150, 163 !important;
+  --color-blue: 193, 159, 233 !important;
+  --color-blue-dim: 164, 128, 210 !important;
+  --color-gray-100: 23, 20, 31 !important;
+  --color-gray-200: 34, 29, 44 !important;
+  --color-gray-300: 48, 42, 59 !important;
+  --color-gray-400: 74, 66, 89 !important;
+  --color-gray-600: 154, 150, 163 !important;
+  --color-gray-700: 186, 182, 196 !important;
+  --color-gray-800: 214, 210, 224 !important;
+  --color-gray-900: 233, 230, 239 !important;
+}
+
+html[data-al-theme="umi"], html[data-al-theme="umi"] body, body[data-al-theme="umi"] {
+  --al-bg-hex: #191213;
+  --al-surface-hex: #22191A;
+  --al-input-hex: #2C2022;
+  --al-footer-hex: #130D0E;
+  --al-border-color: rgba(255, 243, 224, 0.09);
+  --al-accent-rgb: 214, 104, 121;
+  --al-accent-dim-rgb: 186, 84, 100;
+  --al-veil-rgb: 25, 18, 19;
+  --color-background: 25, 18, 19 !important;
+  --color-foreground: 34, 25, 26 !important;
+  --color-foreground-grey: 44, 32, 34 !important;
+  --color-foreground-grey-dark: 54, 40, 42 !important;
+  --color-foreground-blue: 44, 32, 34 !important;
+  --color-foreground-blue-dark: 29, 20, 22 !important;
+  --color-background-blue-dark: 19, 13, 14 !important;
+  --color-overlay: 19, 13, 14 !important;
+  --color-shadow: 12, 8, 9 !important;
+  --color-shadow-dark: 9, 6, 7 !important;
+  --color-shadow-blue: 12, 8, 9 !important;
+  --color-text: 255, 243, 224 !important;
+  --color-text-light: 204, 190, 174 !important;
+  --color-text-lighter: 150, 134, 119 !important;
+  --color-blue: 214, 104, 121 !important;
+  --color-blue-dim: 186, 84, 100 !important;
+  --color-gray-100: 29, 20, 22 !important;
+  --color-gray-200: 38, 28, 30 !important;
+  --color-gray-300: 54, 40, 42 !important;
+  --color-gray-400: 82, 64, 66 !important;
+  --color-gray-600: 150, 134, 119 !important;
+  --color-gray-700: 192, 178, 162 !important;
+  --color-gray-800: 228, 214, 196 !important;
+  --color-gray-900: 255, 243, 224 !important;
+}
+
+html[data-al-theme="cybermatcha"], html[data-al-theme="cybermatcha"] body, body[data-al-theme="cybermatcha"] {
+  --al-bg-hex: #0B0E0C;
+  --al-surface-hex: #131916;
+  --al-input-hex: #1C2520;
+  --al-footer-hex: #070A08;
+  --al-border-color: rgba(61, 230, 137, 0.16);
+  --al-accent-rgb: 61, 230, 137;
+  --al-accent-dim-rgb: 42, 196, 114;
+  --al-veil-rgb: 11, 14, 12;
+  --color-background: 11, 14, 12 !important;
+  --color-foreground: 19, 25, 22 !important;
+  --color-foreground-grey: 28, 37, 32 !important;
+  --color-foreground-grey-dark: 36, 48, 41 !important;
+  --color-foreground-blue: 28, 37, 32 !important;
+  --color-foreground-blue-dark: 14, 19, 16 !important;
+  --color-background-blue-dark: 7, 10, 8 !important;
+  --color-overlay: 7, 10, 8 !important;
+  --color-shadow: 4, 6, 5 !important;
+  --color-shadow-dark: 2, 4, 3 !important;
+  --color-shadow-blue: 4, 6, 5 !important;
+  --color-text: 232, 243, 236 !important;
+  --color-text-light: 176, 198, 186 !important;
+  --color-text-lighter: 148, 173, 160 !important;
+  --color-blue: 61, 230, 137 !important;
+  --color-blue-dim: 42, 196, 114 !important;
+  --color-gray-100: 15, 20, 17 !important;
+  --color-gray-200: 24, 32, 27 !important;
+  --color-gray-300: 36, 48, 41 !important;
+  --color-gray-400: 54, 72, 62 !important;
+  --color-gray-600: 148, 173, 160 !important;
+  --color-gray-700: 182, 204, 192 !important;
+  --color-gray-800: 210, 228, 218 !important;
+  --color-gray-900: 232, 243, 236 !important;
+}
+
+html[data-al-theme="sticky"], html[data-al-theme="sticky"] body, body[data-al-theme="sticky"] {
+  --al-bg-hex: #FBF7EC;
+  --al-surface-hex: #FFFFFF;
+  --al-input-hex: #FFFFFF;
+  --al-footer-hex: #F2EBD9;
+  --al-border-color: rgba(31, 29, 27, 0.14);
+  --al-accent-rgb: 158, 59, 66;
+  --al-accent-dim-rgb: 126, 44, 50;
+  --al-veil-rgb: 251, 247, 236;
+  --color-background: 251, 247, 236 !important;
+  --color-foreground: 255, 255, 255 !important;
+  --color-foreground-grey: 244, 238, 224 !important;
+  --color-foreground-grey-dark: 232, 224, 206 !important;
+  --color-foreground-blue: 245, 236, 252 !important;
+  --color-foreground-blue-dark: 234, 221, 248 !important;
+  --color-background-blue-dark: 242, 235, 217 !important;
+  --color-overlay: 31, 29, 27 !important;
+  --color-shadow: 170, 158, 136 !important;
+  --color-shadow-dark: 140, 130, 110 !important;
+  --color-shadow-blue: 170, 158, 136 !important;
+  --color-text: 31, 29, 27 !important;
+  --color-text-light: 82, 78, 74 !important;
+  --color-text-lighter: 117, 112, 106 !important;
+  --color-blue: 158, 59, 66 !important;
+  --color-blue-dim: 126, 44, 50 !important;
+  --color-gray-100: 251, 247, 236 !important;
+  --color-gray-200: 242, 235, 218 !important;
+  --color-gray-300: 222, 214, 196 !important;
+  --color-gray-400: 184, 176, 160 !important;
+  --color-gray-600: 108, 104, 98 !important;
+  --color-gray-700: 82, 78, 74 !important;
+  --color-gray-800: 54, 51, 48 !important;
+  --color-gray-900: 31, 29, 27 !important;
+}
+
+html[data-al-theme="paper"], html[data-al-theme="paper"] body, body[data-al-theme="paper"] {
+  --al-bg-hex: #F8F4E8;
+  --al-surface-hex: #FDFBF5;
+  --al-input-hex: #FFFFFF;
+  --al-footer-hex: #EFE9DA;
+  --al-border-color: rgba(28, 24, 20, 0.14);
+  --al-accent-rgb: 43, 110, 110;
+  --al-accent-dim-rgb: 31, 85, 85;
+  --al-veil-rgb: 248, 244, 232;
+  --color-background: 248, 244, 232 !important;
+  --color-foreground: 253, 251, 245 !important;
+  --color-foreground-grey: 236, 230, 216 !important;
+  --color-foreground-grey-dark: 224, 217, 202 !important;
+  --color-foreground-blue: 234, 240, 238 !important;
+  --color-foreground-blue-dark: 220, 230, 228 !important;
+  --color-background-blue-dark: 239, 233, 218 !important;
+  --color-overlay: 28, 24, 20 !important;
+  --color-shadow: 168, 158, 142 !important;
+  --color-shadow-dark: 138, 128, 112 !important;
+  --color-shadow-blue: 168, 158, 142 !important;
+  --color-text: 28, 24, 20 !important;
+  --color-text-light: 79, 74, 68 !important;
+  --color-text-lighter: 112, 106, 98 !important;
+  --color-blue: 43, 110, 110 !important;
+  --color-blue-dim: 31, 85, 85 !important;
+  --color-gray-100: 248, 244, 232 !important;
+  --color-gray-200: 236, 230, 216 !important;
+  --color-gray-300: 212, 206, 196 !important;
+  --color-gray-400: 176, 170, 160 !important;
+  --color-gray-600: 106, 100, 92 !important;
+  --color-gray-700: 79, 74, 68 !important;
+  --color-gray-800: 52, 46, 40 !important;
+  --color-gray-900: 28, 24, 20 !important;
+}
+
+html[data-al-theme="matcha"], html[data-al-theme="matcha"] body, body[data-al-theme="matcha"] {
+  --al-bg-hex: #EEF7EC;
+  --al-surface-hex: #F7FCF6;
+  --al-input-hex: #FFFFFF;
+  --al-footer-hex: #E2EFE0;
+  --al-border-color: rgba(21, 36, 24, 0.14);
+  --al-accent-rgb: 41, 99, 63;
+  --al-accent-dim-rgb: 29, 75, 47;
+  --al-veil-rgb: 238, 247, 236;
+  --color-background: 238, 247, 236 !important;
+  --color-foreground: 247, 252, 246 !important;
+  --color-foreground-grey: 224, 236, 222 !important;
+  --color-foreground-grey-dark: 210, 224, 208 !important;
+  --color-foreground-blue: 226, 240, 224 !important;
+  --color-foreground-blue-dark: 212, 228, 210 !important;
+  --color-background-blue-dark: 226, 239, 224 !important;
+  --color-overlay: 21, 36, 24 !important;
+  --color-shadow: 150, 170, 150 !important;
+  --color-shadow-dark: 122, 144, 122 !important;
+  --color-shadow-blue: 150, 170, 150 !important;
+  --color-text: 21, 36, 24 !important;
+  --color-text-light: 62, 82, 66 !important;
+  --color-text-lighter: 95, 115, 99 !important;
+  --color-blue: 41, 99, 63 !important;
+  --color-blue-dim: 29, 75, 47 !important;
+  --color-gray-100: 238, 247, 236 !important;
+  --color-gray-200: 224, 236, 222 !important;
+  --color-gray-300: 198, 212, 196 !important;
+  --color-gray-400: 162, 178, 160 !important;
+  --color-gray-600: 90, 108, 94 !important;
+  --color-gray-700: 62, 82, 66 !important;
+  --color-gray-800: 40, 58, 44 !important;
+  --color-gray-900: 21, 36, 24 !important;
+}
+
+html[data-al-theme="momiji"], html[data-al-theme="momiji"] body, body[data-al-theme="momiji"] {
+  --al-bg-hex: #FDEEE1;
+  --al-surface-hex: #FFF9F2;
+  --al-input-hex: #FFFFFF;
+  --al-footer-hex: #F4E0CE;
+  --al-border-color: rgba(46, 27, 16, 0.14);
+  --al-accent-rgb: 153, 77, 34;
+  --al-accent-dim-rgb: 122, 59, 24;
+  --al-veil-rgb: 253, 238, 225;
+  --color-background: 253, 238, 225 !important;
+  --color-foreground: 255, 249, 242 !important;
+  --color-foreground-grey: 244, 226, 210 !important;
+  --color-foreground-grey-dark: 232, 212, 194 !important;
+  --color-foreground-blue: 246, 230, 214 !important;
+  --color-foreground-blue-dark: 236, 216, 198 !important;
+  --color-background-blue-dark: 244, 224, 206 !important;
+  --color-overlay: 46, 27, 16 !important;
+  --color-shadow: 186, 158, 136 !important;
+  --color-shadow-dark: 156, 128, 106 !important;
+  --color-shadow-blue: 186, 158, 136 !important;
+  --color-text: 46, 27, 16 !important;
+  --color-text-light: 94, 70, 56 !important;
+  --color-text-lighter: 130, 101, 84 !important;
+  --color-blue: 153, 77, 34 !important;
+  --color-blue-dim: 122, 59, 24 !important;
+  --color-gray-100: 253, 238, 225 !important;
+  --color-gray-200: 244, 226, 210 !important;
+  --color-gray-300: 222, 202, 186 !important;
+  --color-gray-400: 186, 164, 148 !important;
+  --color-gray-600: 120, 94, 78 !important;
+  --color-gray-700: 94, 70, 56 !important;
+  --color-gray-800: 68, 46, 32 !important;
+  --color-gray-900: 46, 27, 16 !important;
+}
+
+html[data-al-theme="sakura"], html[data-al-theme="sakura"] body, body[data-al-theme="sakura"] {
+  --al-bg-hex: #F7EFE6;
+  --al-surface-hex: #FFF9F5;
+  --al-input-hex: #FFFFFF;
+  --al-footer-hex: #EEE2D7;
+  --al-border-color: rgba(43, 24, 25, 0.14);
+  --al-accent-rgb: 181, 69, 87;
+  --al-accent-dim-rgb: 146, 52, 68;
+  --al-veil-rgb: 247, 239, 230;
+  --color-background: 247, 239, 230 !important;
+  --color-foreground: 255, 249, 245 !important;
+  --color-foreground-grey: 240, 228, 220 !important;
+  --color-foreground-grey-dark: 228, 214, 205 !important;
+  --color-foreground-blue: 245, 232, 228 !important;
+  --color-foreground-blue-dark: 234, 218, 214 !important;
+  --color-background-blue-dark: 238, 226, 215 !important;
+  --color-overlay: 43, 24, 25 !important;
+  --color-shadow: 182, 158, 150 !important;
+  --color-shadow-dark: 154, 130, 122 !important;
+  --color-shadow-blue: 182, 158, 150 !important;
+  --color-text: 43, 24, 25 !important;
+  --color-text-light: 97, 69, 71 !important;
+  --color-text-lighter: 132, 99, 101 !important;
+  --color-blue: 181, 69, 87 !important;
+  --color-blue-dim: 146, 52, 68 !important;
+  --color-gray-100: 247, 239, 230 !important;
+  --color-gray-200: 240, 228, 220 !important;
+  --color-gray-300: 220, 202, 196 !important;
+  --color-gray-400: 186, 164, 158 !important;
+  --color-gray-600: 122, 92, 94 !important;
+  --color-gray-700: 97, 69, 71 !important;
+  --color-gray-800: 68, 44, 46 !important;
+  --color-gray-900: 43, 24, 25 !important;
+}
+
+html[data-al-theme="bara"], html[data-al-theme="bara"] body, body[data-al-theme="bara"] {
+  --al-bg-hex: #FCEEEC;
+  --al-surface-hex: #FFF8F8;
+  --al-input-hex: #FFFFFF;
+  --al-footer-hex: #F5E0DF;
+  --al-border-color: rgba(48, 26, 37, 0.14);
+  --al-accent-rgb: 143, 72, 118;
+  --al-accent-dim-rgb: 112, 53, 91;
+  --al-veil-rgb: 252, 238, 236;
+  --color-background: 252, 238, 236 !important;
+  --color-foreground: 255, 248, 248 !important;
+  --color-foreground-grey: 244, 224, 224 !important;
+  --color-foreground-grey-dark: 234, 210, 210 !important;
+  --color-foreground-blue: 248, 230, 234 !important;
+  --color-foreground-blue-dark: 238, 216, 222 !important;
+  --color-background-blue-dark: 245, 224, 223 !important;
+  --color-overlay: 48, 26, 37 !important;
+  --color-shadow: 188, 158, 166 !important;
+  --color-shadow-dark: 158, 130, 140 !important;
+  --color-shadow-blue: 188, 158, 166 !important;
+  --color-text: 48, 26, 37 !important;
+  --color-text-light: 97, 67, 82 !important;
+  --color-text-lighter: 132, 98, 115 !important;
+  --color-blue: 143, 72, 118 !important;
+  --color-blue-dim: 112, 53, 91 !important;
+  --color-gray-100: 252, 238, 236 !important;
+  --color-gray-200: 244, 224, 224 !important;
+  --color-gray-300: 224, 198, 204 !important;
+  --color-gray-400: 190, 160, 170 !important;
+  --color-gray-600: 122, 90, 106 !important;
+  --color-gray-700: 97, 67, 82 !important;
+  --color-gray-800: 70, 44, 58 !important;
+  --color-gray-900: 48, 26, 37 !important;
+}
+
+html[data-al-theme="haze"], html[data-al-theme="haze"] body, body[data-al-theme="haze"] {
+  --al-bg-hex: #F0E9E0;
+  --al-surface-hex: #FAF6F0;
+  --al-input-hex: #FFFFFF;
+  --al-footer-hex: #E5DDD2;
+  --al-border-color: rgba(34, 31, 44, 0.14);
+  --al-accent-rgb: 91, 72, 148;
+  --al-accent-dim-rgb: 70, 54, 117;
+  --al-veil-rgb: 240, 233, 224;
+  --color-background: 240, 233, 224 !important;
+  --color-foreground: 250, 246, 240 !important;
+  --color-foreground-grey: 232, 224, 214 !important;
+  --color-foreground-grey-dark: 220, 212, 202 !important;
+  --color-foreground-blue: 230, 228, 240 !important;
+  --color-foreground-blue-dark: 214, 212, 228 !important;
+  --color-background-blue-dark: 229, 221, 210 !important;
+  --color-overlay: 34, 31, 44 !important;
+  --color-shadow: 162, 158, 172 !important;
+  --color-shadow-dark: 134, 130, 146 !important;
+  --color-shadow-blue: 162, 158, 172 !important;
+  --color-text: 34, 31, 44 !important;
+  --color-text-light: 74, 79, 99 !important;
+  --color-text-lighter: 108, 112, 133 !important;
+  --color-blue: 91, 72, 148 !important;
+  --color-blue-dim: 70, 54, 117 !important;
+  --color-gray-100: 240, 233, 224 !important;
+  --color-gray-200: 232, 224, 214 !important;
+  --color-gray-300: 200, 204, 218 !important;
+  --color-gray-400: 164, 168, 184 !important;
+  --color-gray-600: 98, 102, 122 !important;
+  --color-gray-700: 74, 79, 99 !important;
+  --color-gray-800: 52, 54, 70 !important;
+  --color-gray-900: 34, 31, 44 !important;
+}
+
+html[data-al-theme="pastel"], html[data-al-theme="pastel"] body, body[data-al-theme="pastel"] {
+  --al-bg-hex: #FAF7F0;
+  --al-surface-hex: #FFFDF9;
+  --al-input-hex: #FFFFFF;
+  --al-footer-hex: #EFEAE0;
+  --al-border-color: rgba(27, 36, 33, 0.14);
+  --al-accent-rgb: 28, 99, 80;
+  --al-accent-dim-rgb: 20, 75, 60;
+  --al-veil-rgb: 250, 247, 240;
+  --color-background: 250, 247, 240 !important;
+  --color-foreground: 255, 253, 249 !important;
+  --color-foreground-grey: 239, 234, 224 !important;
+  --color-foreground-grey-dark: 226, 220, 208 !important;
+  --color-foreground-blue: 228, 240, 235 !important;
+  --color-foreground-blue-dark: 214, 230, 224 !important;
+  --color-background-blue-dark: 239, 234, 224 !important;
+  --color-overlay: 27, 36, 33 !important;
+  --color-shadow: 166, 160, 146 !important;
+  --color-shadow-dark: 138, 132, 118 !important;
+  --color-shadow-blue: 166, 160, 146 !important;
+  --color-text: 27, 36, 33 !important;
+  --color-text-light: 66, 82, 76 !important;
+  --color-text-lighter: 100, 117, 110 !important;
+  --color-blue: 28, 99, 80 !important;
+  --color-blue-dim: 20, 75, 60 !important;
+  --color-gray-100: 250, 247, 240 !important;
+  --color-gray-200: 239, 234, 224 !important;
+  --color-gray-300: 204, 196, 178 !important;
+  --color-gray-400: 170, 162, 144 !important;
+  --color-gray-600: 92, 108, 102 !important;
+  --color-gray-700: 66, 82, 76 !important;
+  --color-gray-800: 44, 58, 53 !important;
+  --color-gray-900: 27, 36, 33 !important;
+}
+
+.al-custom-theme-section {
+  display: block;
+  width: 100%;
+  margin: 26px 0 34px 0;
+  padding: 0;
+  border: none;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.footer .al-custom-theme-section {
+  margin: 18px 0 6px 0;
+  padding: 0;
+  border: none;
+}
+
+.al-custom-theme-heading {
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: rgb(var(--color-text, 159, 173, 189));
+  margin: 0 0 12px 0;
+  padding: 0;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.footer .al-custom-theme-heading {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: rgb(var(--color-blue, 61, 180, 242));
+  margin: 0 0 10px 0;
+}
+
+.al-custom-group {
+  margin-top: 12px;
+}
+
+.al-custom-group:first-of-type {
+  margin-top: 0;
+}
+
+.al-custom-group-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(var(--color-text-lighter, 133, 150, 165));
+  margin: 0 0 8px 0;
+  text-align: left;
+}
+
+.al-custom-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+  gap: 12px 8px;
+  width: 100%;
+}
+
+.footer .al-custom-theme-grid {
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 10px 8px;
+}
+
+.al-custom-tile-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.al-custom-theme-tile {
+  width: 36px;
+  height: 36px;
+  border-radius: 5px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 2px 5px;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  box-sizing: border-box;
+  border: 2px solid var(--tile-border, rgba(255, 255, 255, 0.22));
+  background: var(--tile-bg, #0B1622);
+  color: var(--tile-accent, #02A9FF);
+  transition: transform 150ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  user-select: none;
+}
+
+.al-custom-theme-tile:active {
+  transform: scale(0.90);
+}
+
+.al-custom-theme-tile.al-tile-active {
+  border-color: var(--tile-accent) !important;
+  box-shadow: 0 0 0 2px var(--tile-ring, rgba(2, 169, 255, 0.32)) !important;
+}
+
+.al-custom-tile-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: rgb(var(--color-text-light, 159, 173, 189));
+  letter-spacing: 0.01em;
+  text-align: left;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.al-swap-toggle-row {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(var(--color-foreground-grey, 30, 38, 52), 0.72);
+  border: 1px solid var(--al-border-color, rgba(155, 168, 184, 0.16));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 340px;
+}
+
+.al-swap-toggle-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgb(var(--color-text, 220, 226, 236));
+  line-height: 1.3;
+  text-align: left;
+}
+
+.al-swap-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(140, 152, 168, 0.34);
+  transition: background-color 200ms ease;
+}
+
+.al-swap-switch.al-switch-on {
+  background: rgb(var(--color-blue, 2, 169, 255));
+}
+
+.al-swap-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.al-swap-switch.al-switch-on .al-swap-switch-thumb {
+  transform: translateX(18px);
+}
+
+.al-collapse-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 6px 0;
+  margin: 0 0 8px 0;
+  cursor: pointer;
+  color: rgb(var(--color-blue, 61, 180, 242));
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+  user-select: none;
+  width: 100%;
+}
+
+.al-collapse-chevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotate(90deg);
+}
+
+.al-collapse-toggle[aria-expanded="false"] .al-collapse-chevron {
+  transform: rotate(0deg);
+}
+
+.al-collapse-body {
+  display: block;
+  width: 100%;
+}
+
+.al-collapse-body.al-collapsed {
+  display: none !important;
+}
+
+.al-footer-links-section {
+  width: 100%;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--al-border-color, rgba(155, 168, 184, 0.14));
+}
+
+.footer .theme-selector.al-theme-collapsed > *:not(.al-collapse-toggle) {
+  display: none !important;
+}

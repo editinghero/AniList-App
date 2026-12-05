@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:hardwareAccelerated="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AniList">
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.AniList"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="anilist.co"
+                    android:scheme="https" />
+            </intent-filter>
+        </activity>
+
+        <activity-alias
+            android:name=".LauncherDefault"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherAmoled"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_amoled"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_amoled"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherCatppuccin"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_catppuccin"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_catppuccin"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherEspresso"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_espresso"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_espresso"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherVice"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_vice"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_vice"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherNoir"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_noir"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_noir"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherVelvet"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_velvet"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_velvet"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherBudou"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_budou"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_budou"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherUmi"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_umi"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_umi"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherCyber"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_cybermatcha"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_cybermatcha"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherSticky"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_sticky"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_sticky"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaper"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_paper"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_paper"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherMatcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_matcha"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_matcha"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherMomiji"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_momiji"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_momiji"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherSakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_sakura"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_sakura"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherBara"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_bara"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_bara"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherHaze"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_haze"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_haze"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPastel"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_app_icon_pastel"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/ic_app_icon_pastel"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+    </application>
+</manifest>
