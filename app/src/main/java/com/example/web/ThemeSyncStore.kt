@@ -20,7 +20,6 @@ object CustomThemeId {
     const val VICE = "vice"
     const val NOIR = "noir"
     const val VELVET = "velvet"
-    const val BUDOU = "budou"
     const val UMI = "umi"
     const val CYBER = "cybermatcha"
     const val STICKY = "sticky"
@@ -57,11 +56,11 @@ data class SyncedAniListTheme(
                 isDark = true,
                 customThemeId = CustomThemeId.AMOLED,
             )
-            CustomThemeId.CATPPUCCIN -> SyncedAniListTheme(
-                backgroundArgb = 0xFF181825.toInt(),
-                surfaceArgb = 0xFF1E1E2E.toInt(),
-                primaryArgb = 0xFFCBA6F7.toInt(),
-                glassArgb = 0x99181825.toInt(),
+            CustomThemeId.CATPPUCCIN, "budou" -> SyncedAniListTheme(
+                backgroundArgb = 0xFF14111A.toInt(),
+                surfaceArgb = 0xFF1F1A27.toInt(),
+                primaryArgb = 0xFFC19FE9.toInt(),
+                glassArgb = 0x9917131E.toInt(),
                 isDark = true,
                 customThemeId = CustomThemeId.CATPPUCCIN,
             )
@@ -96,14 +95,6 @@ data class SyncedAniListTheme(
                 glassArgb = 0x99222024.toInt(),
                 isDark = true,
                 customThemeId = CustomThemeId.VELVET,
-            )
-            CustomThemeId.BUDOU -> SyncedAniListTheme(
-                backgroundArgb = 0xFF14111A.toInt(),
-                surfaceArgb = 0xFF1F1A27.toInt(),
-                primaryArgb = 0xFFC19FE9.toInt(),
-                glassArgb = 0x9917131E.toInt(),
-                isDark = true,
-                customThemeId = CustomThemeId.BUDOU,
             )
             CustomThemeId.UMI -> SyncedAniListTheme(
                 backgroundArgb = 0xFF191213.toInt(),

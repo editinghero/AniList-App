@@ -132,20 +132,6 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".LauncherBudou"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@drawable/ic_app_icon_budou"
-            android:label="@string/app_name"
-            android:roundIcon="@drawable/ic_app_icon_budou"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
             android:name=".LauncherUmi"
             android:enabled="false"
             android:exported="true"

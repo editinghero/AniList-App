@@ -43,7 +43,7 @@ Install Android App — **v3.9** ([Releases](https://github.com/editinghero/AniL
 ## Extra Custom Themes
 
 ### Dark Themes
-AMOLED, Catppuccin, Smoked Espresso, Vice City, Noir, Velvet, Budou, Ume, Cyber
+AMOLED, Catppuccin, Smoked Espresso, Vice City, Noir, Velvet, Ume, Cyber
 
 ### Light Themes
 Pastel, Paper, Matcha, Momiji — Autumn, Sakura — Spring, Bara, Haze, Snax Box
@@ -61,7 +61,7 @@ Download the latest APK (`v3.9`) directly from GitHub:
 **Why use the APK over the browser:**
 
 - Tactile haptic feedback across navigation and page interactions
-- 17 built-in custom dark and light themes
+- 16 built-in custom dark and light themes
 - Floating native navigation bars with live blur and scroll-hide behavior
 - Status bar, navigation bar, and loading progress bar sync with your selected theme
 - Dynamic app icon matching the active theme + monochrome Material You support

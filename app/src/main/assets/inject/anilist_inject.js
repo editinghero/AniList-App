@@ -5,12 +5,11 @@
 
   var DARK_PRESETS = [
     { id: 'amoled', label: 'AMOLED', mode: 'dark', bg: '#000000', accent: '#02A9FF', border: 'rgba(255,255,255,0.24)', ring: 'rgba(2,169,255,0.34)' },
-    { id: 'catppuccin', label: 'Catppuccin', mode: 'dark', bg: '#181825', accent: '#CBA6F7', border: 'rgba(203,166,247,0.34)', ring: 'rgba(203,166,247,0.36)' },
+    { id: 'catppuccin', label: 'Catppuccin', mode: 'dark', bg: '#14111A', accent: '#C19FE9', border: 'rgba(193,159,233,0.34)', ring: 'rgba(193,159,233,0.34)' },
     { id: 'espresso', label: 'Smoked Espresso', mode: 'dark', bg: '#13100E', accent: '#E58553', border: 'rgba(229,133,83,0.32)', ring: 'rgba(229,133,83,0.34)' },
     { id: 'vice', label: 'Vice City', mode: 'dark', bg: '#1C1C34', accent: '#FFB2C6', border: 'rgba(255,178,198,0.34)', ring: 'rgba(255,178,198,0.34)' },
     { id: 'noir', label: 'Noir', mode: 'dark', bg: '#0D0D0D', accent: '#FF507C', border: 'rgba(255,80,124,0.34)', ring: 'rgba(255,80,124,0.34)' },
     { id: 'velvet', label: 'Velvet', mode: 'dark', bg: '#212121', accent: '#FFC17B', border: 'rgba(255,193,123,0.32)', ring: 'rgba(255,193,123,0.34)' },
-    { id: 'budou', label: 'Budou', mode: 'dark', bg: '#14111A', accent: '#C19FE9', border: 'rgba(193,159,233,0.34)', ring: 'rgba(193,159,233,0.34)' },
     { id: 'umi', label: 'Ume', mode: 'dark', bg: '#191213', accent: '#D66879', border: 'rgba(214,104,121,0.34)', ring: 'rgba(214,104,121,0.34)' },
     { id: 'cybermatcha', label: 'Cyber', mode: 'dark', bg: '#0B0E0C', accent: '#3DE689', border: 'rgba(61,230,137,0.34)', ring: 'rgba(61,230,137,0.34)' }
   ];
@@ -101,8 +100,29 @@
     } catch (_) {}
   }
 
+  function ensurePreconnectHints() {
+    var head = document.head || document.documentElement;
+    if (!head || document.getElementById('al-preconnect-hints')) return;
+    var marker = document.createElement('meta');
+    marker.id = 'al-preconnect-hints';
+    head.appendChild(marker);
+    var hosts = ['https://graphql.anilist.co', 'https://s4.anilist.co'];
+    for (var i = 0; i < hosts.length; i++) {
+      var pc = document.createElement('link');
+      pc.rel = 'preconnect';
+      pc.href = hosts[i];
+      pc.crossOrigin = 'anonymous';
+      head.appendChild(pc);
+      var dp = document.createElement('link');
+      dp.rel = 'dns-prefetch';
+      dp.href = hosts[i];
+      head.appendChild(dp);
+    }
+  }
+
   function applyCustomThemeDom(themeId) {
-    activeCustomTheme = themeId || 'none';
+    var normalized = themeId === 'budou' ? 'catppuccin' : (themeId || 'none');
+    activeCustomTheme = normalized;
     window.__alActiveCustomTheme = activeCustomTheme;
     var root = document.documentElement;
     var body = document.body;
@@ -629,9 +649,16 @@
         if (auth.avatar) {
           avatarUrl = String(auth.avatar.medium || auth.avatar.large || '');
         }
-        if (typeof auth.unreadNotificationCount === 'number') {
+        if (typeof auth.unreadNotificationCount === 'number' && auth.unreadNotificationCount > 0) {
           unreadCount = auth.unreadNotificationCount;
+        } else if (auth.user && typeof auth.user.unreadNotificationCount === 'number' && auth.user.unreadNotificationCount > 0) {
+          unreadCount = auth.user.unreadNotificationCount;
         }
+      }
+      if (unreadCount === 0 && store && store.state && store.state.notifications) {
+        var notifState = store.state.notifications;
+        var nc = notifState.unreadCount || notifState.unreadNotificationCount || notifState.count || 0;
+        if (typeof nc === 'number' && nc > 0) unreadCount = nc;
       }
     } catch (_) {}
 
@@ -668,10 +695,20 @@
 
     if (unreadCount === 0 && isSignedIn) {
       try {
-        var dot = document.querySelector('.notification-dot, .notifications .count');
-        if (dot) {
-          var n = parseInt((dot.textContent || '').trim(), 10);
-          if (!isNaN(n) && n > 0) unreadCount = n;
+        var dots = document.querySelectorAll('.notification-dot, .notifications .count');
+        for (var di = 0; di < dots.length; di++) {
+          var dot = dots[di];
+          if (!dot || (dot.style && dot.style.display === 'none')) continue;
+          var txt = (dot.textContent || '').trim();
+          var n = parseInt(txt, 10);
+          if (!isNaN(n) && n > 0) {
+            unreadCount = n;
+            break;
+          }
+          if (dot.classList && dot.classList.contains('notification-dot')) {
+            unreadCount = 1;
+            break;
+          }
         }
       } catch (_) {}
     }
@@ -1101,6 +1138,7 @@
     });
   }
 
+  ensurePreconnectHints();
   applyCustomThemeDom(activeCustomTheme);
   scheduleSync();
   setTimeout(scheduleSync, 400);

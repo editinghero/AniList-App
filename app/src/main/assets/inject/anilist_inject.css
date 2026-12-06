@@ -146,15 +146,64 @@ body.al-landing-page .landing {
 
 html[data-al-theme],
 html[data-al-theme] body,
-body[data-al-theme] {
+body[data-al-theme],
+body.site-theme-dark[data-al-theme],
+body.site-theme-contrast[data-al-theme] {
   background-color: var(--al-bg-hex) !important;
   color: rgb(var(--color-text)) !important;
+  --color-background-100: var(--color-foreground) !important;
+  --color-background-200: var(--color-background) !important;
+  --color-background-300: var(--color-foreground-grey) !important;
+  --color-background-400: var(--color-gray-400) !important;
+  --color-background-500: var(--color-text-lighter) !important;
+  --color-background-600: var(--color-text-lighter) !important;
+  --color-background-700: var(--color-text-light) !important;
+  --color-background-800: var(--color-text-light) !important;
+  --color-background-900: var(--color-text) !important;
+  --color-background-1000: var(--color-text) !important;
+  --color-background-1100: var(--color-text) !important;
+  --color-background-1200: var(--color-text) !important;
+  --color-gray-100: var(--color-foreground) !important;
+  --color-gray-200: var(--color-background) !important;
+  --color-gray-300: var(--color-foreground-grey) !important;
+  --color-gray-500: var(--color-text-lighter) !important;
+  --color-gray-1000: var(--color-text) !important;
+  --color-gray-1100: var(--color-text) !important;
+  --color-gray-1200: var(--color-text) !important;
+  --color-blue-100: var(--color-foreground) !important;
+  --color-blue-200: var(--color-foreground-grey) !important;
+  --color-blue-300: var(--al-accent-dim-rgb) !important;
+  --color-blue-400: var(--al-accent-dim-rgb) !important;
+  --color-blue-500: var(--al-accent-rgb) !important;
+  --color-blue-600: var(--al-accent-rgb) !important;
+  --color-blue-700: var(--al-accent-dim-rgb) !important;
+  --color-blue-800: var(--al-accent-dim-rgb) !important;
+  --color-blue-900: var(--al-accent-dim-rgb) !important;
+  --color-blue-1000: var(--al-accent-dim-rgb) !important;
 }
 
 html[data-al-theme] *:not(.color-preview):not(.color),
 body[data-al-theme] *:not(.color-preview):not(.color) {
   --color-blue: var(--al-accent-rgb) !important;
   --color-blue-dim: var(--al-accent-dim-rgb) !important;
+  --color-blue-500: var(--al-accent-rgb) !important;
+  --color-blue-600: var(--al-accent-rgb) !important;
+  --color-blue-700: var(--al-accent-dim-rgb) !important;
+}
+
+.el-dialog__wrapper {
+  padding-top: calc(var(--al-status-inset) + 8px) !important;
+  padding-bottom: calc(var(--al-bottom-inset) + 12px) !important;
+  box-sizing: border-box !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+.el-dialog__wrapper .el-dialog {
+  margin-bottom: 24px !important;
+}
+
+.list-editor-wrap .list-editor .body {
+  padding-bottom: calc(var(--al-bottom-inset) * 0.7) !important;
 }
 
 body[data-al-theme] #nprogress .bar,
@@ -194,22 +243,109 @@ body[data-al-theme] .footer .al-custom-theme-heading {
   color: rgb(var(--al-accent-rgb)) !important;
 }
 
+body[data-al-theme] .quick-search {
+  background: rgba(var(--color-background), 0.94) !important;
+}
+
 body[data-al-theme] .el-dialog,
 body[data-al-theme] .el-select-dropdown,
 body[data-al-theme] .el-dropdown-menu,
+body[data-al-theme] .el-date-picker,
+body[data-al-theme] .el-picker-panel,
+body[data-al-theme] .el-popover,
 body[data-al-theme] .el-popper,
-body[data-al-theme] .list-editor-wrap .list-editor {
+body[data-al-theme] .list-editor-wrap .list-editor,
+body[data-al-theme] .filters .select-wrap,
+body[data-al-theme] .filters .search-wrap,
+body[data-al-theme] .filter .select-wrap,
+body[data-al-theme] .filter .search-wrap,
+body[data-al-theme] .select .options,
+body[data-al-theme] .extra-filters-wrap,
+body[data-al-theme] .mobile-filters {
   background-color: var(--al-surface-hex) !important;
   border-color: var(--al-border-color) !important;
 }
 
+body[data-al-theme] .list-editor-wrap .list-editor .body {
+  background-color: var(--al-surface-hex) !important;
+}
+
+body[data-al-theme] .list-editor-wrap .list-editor .body .delete-btn {
+  background-color: var(--al-input-hex) !important;
+  color: rgb(var(--color-text)) !important;
+  border: 1px solid var(--al-border-color) !important;
+}
+
 body[data-al-theme] .el-input__inner,
 body[data-al-theme] .el-textarea__inner,
+body[data-al-theme] .el-input-number__decrease,
+body[data-al-theme] .el-input-number__increase,
 body[data-al-theme] input,
 body[data-al-theme] textarea {
   background-color: var(--al-input-hex) !important;
   color: rgb(var(--color-text)) !important;
   border-color: var(--al-border-color) !important;
+}
+
+body[data-al-theme] .el-select-dropdown__item,
+body[data-al-theme] .el-dropdown-menu__item {
+  color: rgb(var(--color-text)) !important;
+  background-color: transparent !important;
+}
+
+body[data-al-theme] .el-select-dropdown__item.hover,
+body[data-al-theme] .el-select-dropdown__item:hover,
+body[data-al-theme] .el-select-dropdown.is-multiple .el-select-dropdown__item.selected.hover,
+body[data-al-theme] .el-dropdown-menu__item:hover,
+body[data-al-theme] .el-dropdown-menu__item:focus {
+  background-color: rgba(var(--al-accent-rgb), 0.14) !important;
+  color: rgb(var(--al-accent-rgb)) !important;
+}
+
+body[data-al-theme] .el-select-dropdown__item.selected {
+  color: rgb(var(--al-accent-rgb)) !important;
+  background-color: rgba(var(--al-accent-rgb), 0.10) !important;
+}
+
+body[data-al-theme] .el-checkbox__input.is-checked .el-checkbox__inner,
+body[data-al-theme] .el-checkbox__input.is-indeterminate .el-checkbox__inner,
+body[data-al-theme] .el-radio__input.is-checked .el-radio__inner {
+  background-color: rgb(var(--al-accent-rgb)) !important;
+  border-color: rgb(var(--al-accent-rgb)) !important;
+}
+
+body[data-al-theme][data-al-mode="dark"] .el-checkbox__input.is-checked .el-checkbox__inner::after {
+  border-color: #0B0B0E !important;
+}
+
+body[data-al-theme] .el-checkbox__input.is-checked + .el-checkbox__label,
+body[data-al-theme] .el-radio__input.is-checked + .el-radio__label {
+  color: rgb(var(--al-accent-rgb)) !important;
+}
+
+body[data-al-theme] .el-checkbox__inner:hover,
+body[data-al-theme] .el-checkbox__input.is-focus .el-checkbox__inner,
+body[data-al-theme] .el-input.is-active .el-input__inner,
+body[data-al-theme] .el-input__inner:focus,
+body[data-al-theme] .el-textarea__inner:focus {
+  border-color: rgb(var(--al-accent-rgb)) !important;
+}
+
+body[data-al-theme] .el-tag {
+  background-color: rgba(var(--al-accent-rgb), 0.14) !important;
+  border-color: rgba(var(--al-accent-rgb), 0.30) !important;
+  color: rgb(var(--al-accent-rgb)) !important;
+}
+
+body[data-al-theme] .el-date-table td.current:not(.disabled) span,
+body[data-al-theme] .el-date-table td.start-date span,
+body[data-al-theme] .el-date-table td.end-date span {
+  background-color: rgb(var(--al-accent-rgb)) !important;
+  color: #FFFFFF !important;
+}
+
+body[data-al-theme] .el-date-table td.today span {
+  color: rgb(var(--al-accent-rgb)) !important;
 }
 
 body[data-al-theme] input::placeholder,
@@ -270,9 +406,6 @@ html[data-al-theme="amoled"], html[data-al-theme="amoled"] body, body[data-al-th
   --color-text-lighter: 118, 126, 140 !important;
   --color-blue: 2, 169, 255 !important;
   --color-blue-dim: 2, 136, 209 !important;
-  --color-gray-100: 10, 10, 13 !important;
-  --color-gray-200: 16, 16, 21 !important;
-  --color-gray-300: 26, 26, 33 !important;
   --color-gray-400: 45, 45, 56 !important;
   --color-gray-600: 150, 158, 172 !important;
   --color-gray-700: 192, 199, 212 !important;
@@ -281,38 +414,35 @@ html[data-al-theme="amoled"], html[data-al-theme="amoled"] body, body[data-al-th
 }
 
 html[data-al-theme="catppuccin"], html[data-al-theme="catppuccin"] body, body[data-al-theme="catppuccin"] {
-  --al-bg-hex: #181825;
-  --al-surface-hex: #1E1E2E;
-  --al-input-hex: #313244;
-  --al-footer-hex: #11111B;
-  --al-border-color: rgba(203, 166, 247, 0.16);
-  --al-accent-rgb: 203, 166, 247;
-  --al-accent-dim-rgb: 180, 190, 254;
-  --al-veil-rgb: 24, 24, 37;
-  --color-background: 24, 24, 37 !important;
-  --color-foreground: 30, 30, 46 !important;
-  --color-foreground-grey: 42, 43, 61 !important;
-  --color-foreground-grey-dark: 49, 50, 68 !important;
-  --color-foreground-blue: 36, 36, 54 !important;
-  --color-foreground-blue-dark: 24, 24, 37 !important;
-  --color-background-blue-dark: 17, 17, 27 !important;
-  --color-overlay: 17, 17, 27 !important;
-  --color-shadow: 17, 17, 27 !important;
-  --color-shadow-dark: 11, 11, 19 !important;
-  --color-shadow-blue: 17, 17, 27 !important;
-  --color-text: 205, 214, 244 !important;
-  --color-text-light: 166, 173, 200 !important;
-  --color-text-lighter: 147, 153, 178 !important;
-  --color-blue: 203, 166, 247 !important;
-  --color-blue-dim: 180, 190, 254 !important;
-  --color-gray-100: 24, 24, 37 !important;
-  --color-gray-200: 30, 30, 46 !important;
-  --color-gray-300: 49, 50, 68 !important;
-  --color-gray-400: 69, 71, 90 !important;
-  --color-gray-600: 147, 153, 178 !important;
-  --color-gray-700: 166, 173, 200 !important;
-  --color-gray-800: 186, 194, 222 !important;
-  --color-gray-900: 205, 214, 244 !important;
+  --al-bg-hex: #14111A;
+  --al-surface-hex: #1F1A27;
+  --al-input-hex: #272231;
+  --al-footer-hex: #0F0C14;
+  --al-border-color: rgba(193, 159, 233, 0.16);
+  --al-accent-rgb: 193, 159, 233;
+  --al-accent-dim-rgb: 164, 128, 210;
+  --al-veil-rgb: 20, 17, 26;
+  --color-background: 20, 17, 26 !important;
+  --color-foreground: 31, 26, 39 !important;
+  --color-foreground-grey: 39, 34, 49 !important;
+  --color-foreground-grey-dark: 48, 42, 59 !important;
+  --color-foreground-blue: 39, 34, 49 !important;
+  --color-foreground-blue-dark: 24, 20, 31 !important;
+  --color-background-blue-dark: 15, 12, 20 !important;
+  --color-overlay: 15, 12, 20 !important;
+  --color-shadow: 10, 8, 14 !important;
+  --color-shadow-dark: 8, 6, 11 !important;
+  --color-shadow-blue: 10, 8, 14 !important;
+  --color-text: 233, 230, 239 !important;
+  --color-text-light: 184, 180, 194 !important;
+  --color-text-lighter: 154, 150, 163 !important;
+  --color-blue: 193, 159, 233 !important;
+  --color-blue-dim: 164, 128, 210 !important;
+  --color-gray-400: 74, 66, 89 !important;
+  --color-gray-600: 154, 150, 163 !important;
+  --color-gray-700: 186, 182, 196 !important;
+  --color-gray-800: 214, 210, 224 !important;
+  --color-gray-900: 233, 230, 239 !important;
 }
 
 html[data-al-theme="espresso"], html[data-al-theme="espresso"] body, body[data-al-theme="espresso"] {
@@ -340,9 +470,6 @@ html[data-al-theme="espresso"], html[data-al-theme="espresso"] body, body[data-a
   --color-text-lighter: 170, 152, 140 !important;
   --color-blue: 229, 133, 83 !important;
   --color-blue-dim: 244, 184, 96 !important;
-  --color-gray-100: 22, 18, 15 !important;
-  --color-gray-200: 30, 25, 21 !important;
-  --color-gray-300: 48, 40, 34 !important;
   --color-gray-400: 74, 62, 53 !important;
   --color-gray-600: 170, 152, 140 !important;
   --color-gray-700: 196, 179, 168 !important;
@@ -375,9 +502,6 @@ html[data-al-theme="vice"], html[data-al-theme="vice"] body, body[data-al-theme=
   --color-text-lighter: 184, 177, 215 !important;
   --color-blue: 255, 178, 198 !important;
   --color-blue-dim: 235, 145, 175 !important;
-  --color-gray-100: 30, 30, 56 !important;
-  --color-gray-200: 41, 41, 74 !important;
-  --color-gray-300: 57, 57, 97 !important;
   --color-gray-400: 81, 72, 109 !important;
   --color-gray-600: 184, 177, 215 !important;
   --color-gray-700: 210, 205, 235 !important;
@@ -410,9 +534,6 @@ html[data-al-theme="noir"], html[data-al-theme="noir"] body, body[data-al-theme=
   --color-text-lighter: 154, 144, 136 !important;
   --color-blue: 255, 80, 124 !important;
   --color-blue-dim: 224, 62, 102 !important;
-  --color-gray-100: 15, 15, 15 !important;
-  --color-gray-200: 25, 25, 25 !important;
-  --color-gray-300: 42, 42, 42 !important;
   --color-gray-400: 66, 60, 62 !important;
   --color-gray-600: 154, 144, 136 !important;
   --color-gray-700: 194, 182, 172 !important;
@@ -445,49 +566,11 @@ html[data-al-theme="velvet"], html[data-al-theme="velvet"] body, body[data-al-th
   --color-text-lighter: 163, 163, 163 !important;
   --color-blue: 255, 193, 123 !important;
   --color-blue-dim: 219, 174, 194 !important;
-  --color-gray-100: 34, 34, 34 !important;
-  --color-gray-200: 44, 44, 44 !important;
-  --color-gray-300: 58, 58, 58 !important;
   --color-gray-400: 84, 84, 84 !important;
   --color-gray-600: 163, 163, 163 !important;
   --color-gray-700: 196, 196, 196 !important;
   --color-gray-800: 222, 222, 222 !important;
   --color-gray-900: 243, 243, 243 !important;
-}
-
-html[data-al-theme="budou"], html[data-al-theme="budou"] body, body[data-al-theme="budou"] {
-  --al-bg-hex: #14111A;
-  --al-surface-hex: #1F1A27;
-  --al-input-hex: #272231;
-  --al-footer-hex: #0F0C14;
-  --al-border-color: rgba(193, 159, 233, 0.16);
-  --al-accent-rgb: 193, 159, 233;
-  --al-accent-dim-rgb: 164, 128, 210;
-  --al-veil-rgb: 20, 17, 26;
-  --color-background: 20, 17, 26 !important;
-  --color-foreground: 31, 26, 39 !important;
-  --color-foreground-grey: 39, 34, 49 !important;
-  --color-foreground-grey-dark: 48, 42, 59 !important;
-  --color-foreground-blue: 39, 34, 49 !important;
-  --color-foreground-blue-dark: 24, 20, 31 !important;
-  --color-background-blue-dark: 15, 12, 20 !important;
-  --color-overlay: 15, 12, 20 !important;
-  --color-shadow: 10, 8, 14 !important;
-  --color-shadow-dark: 8, 6, 11 !important;
-  --color-shadow-blue: 10, 8, 14 !important;
-  --color-text: 233, 230, 239 !important;
-  --color-text-light: 184, 180, 194 !important;
-  --color-text-lighter: 154, 150, 163 !important;
-  --color-blue: 193, 159, 233 !important;
-  --color-blue-dim: 164, 128, 210 !important;
-  --color-gray-100: 23, 20, 31 !important;
-  --color-gray-200: 34, 29, 44 !important;
-  --color-gray-300: 48, 42, 59 !important;
-  --color-gray-400: 74, 66, 89 !important;
-  --color-gray-600: 154, 150, 163 !important;
-  --color-gray-700: 186, 182, 196 !important;
-  --color-gray-800: 214, 210, 224 !important;
-  --color-gray-900: 233, 230, 239 !important;
 }
 
 html[data-al-theme="umi"], html[data-al-theme="umi"] body, body[data-al-theme="umi"] {
@@ -515,9 +598,6 @@ html[data-al-theme="umi"], html[data-al-theme="umi"] body, body[data-al-theme="u
   --color-text-lighter: 150, 134, 119 !important;
   --color-blue: 214, 104, 121 !important;
   --color-blue-dim: 186, 84, 100 !important;
-  --color-gray-100: 29, 20, 22 !important;
-  --color-gray-200: 38, 28, 30 !important;
-  --color-gray-300: 54, 40, 42 !important;
   --color-gray-400: 82, 64, 66 !important;
   --color-gray-600: 150, 134, 119 !important;
   --color-gray-700: 192, 178, 162 !important;
@@ -550,9 +630,6 @@ html[data-al-theme="cybermatcha"], html[data-al-theme="cybermatcha"] body, body[
   --color-text-lighter: 148, 173, 160 !important;
   --color-blue: 61, 230, 137 !important;
   --color-blue-dim: 42, 196, 114 !important;
-  --color-gray-100: 15, 20, 17 !important;
-  --color-gray-200: 24, 32, 27 !important;
-  --color-gray-300: 36, 48, 41 !important;
   --color-gray-400: 54, 72, 62 !important;
   --color-gray-600: 148, 173, 160 !important;
   --color-gray-700: 182, 204, 192 !important;
@@ -585,9 +662,6 @@ html[data-al-theme="sticky"], html[data-al-theme="sticky"] body, body[data-al-th
   --color-text-lighter: 117, 112, 106 !important;
   --color-blue: 158, 59, 66 !important;
   --color-blue-dim: 126, 44, 50 !important;
-  --color-gray-100: 251, 247, 236 !important;
-  --color-gray-200: 242, 235, 218 !important;
-  --color-gray-300: 222, 214, 196 !important;
   --color-gray-400: 184, 176, 160 !important;
   --color-gray-600: 108, 104, 98 !important;
   --color-gray-700: 82, 78, 74 !important;
@@ -620,9 +694,6 @@ html[data-al-theme="paper"], html[data-al-theme="paper"] body, body[data-al-them
   --color-text-lighter: 112, 106, 98 !important;
   --color-blue: 43, 110, 110 !important;
   --color-blue-dim: 31, 85, 85 !important;
-  --color-gray-100: 248, 244, 232 !important;
-  --color-gray-200: 236, 230, 216 !important;
-  --color-gray-300: 212, 206, 196 !important;
   --color-gray-400: 176, 170, 160 !important;
   --color-gray-600: 106, 100, 92 !important;
   --color-gray-700: 79, 74, 68 !important;
@@ -655,9 +726,6 @@ html[data-al-theme="matcha"], html[data-al-theme="matcha"] body, body[data-al-th
   --color-text-lighter: 95, 115, 99 !important;
   --color-blue: 41, 99, 63 !important;
   --color-blue-dim: 29, 75, 47 !important;
-  --color-gray-100: 238, 247, 236 !important;
-  --color-gray-200: 224, 236, 222 !important;
-  --color-gray-300: 198, 212, 196 !important;
   --color-gray-400: 162, 178, 160 !important;
   --color-gray-600: 90, 108, 94 !important;
   --color-gray-700: 62, 82, 66 !important;
@@ -690,9 +758,6 @@ html[data-al-theme="momiji"], html[data-al-theme="momiji"] body, body[data-al-th
   --color-text-lighter: 130, 101, 84 !important;
   --color-blue: 153, 77, 34 !important;
   --color-blue-dim: 122, 59, 24 !important;
-  --color-gray-100: 253, 238, 225 !important;
-  --color-gray-200: 244, 226, 210 !important;
-  --color-gray-300: 222, 202, 186 !important;
   --color-gray-400: 186, 164, 148 !important;
   --color-gray-600: 120, 94, 78 !important;
   --color-gray-700: 94, 70, 56 !important;
@@ -725,9 +790,6 @@ html[data-al-theme="sakura"], html[data-al-theme="sakura"] body, body[data-al-th
   --color-text-lighter: 132, 99, 101 !important;
   --color-blue: 181, 69, 87 !important;
   --color-blue-dim: 146, 52, 68 !important;
-  --color-gray-100: 247, 239, 230 !important;
-  --color-gray-200: 240, 228, 220 !important;
-  --color-gray-300: 220, 202, 196 !important;
   --color-gray-400: 186, 164, 158 !important;
   --color-gray-600: 122, 92, 94 !important;
   --color-gray-700: 97, 69, 71 !important;
@@ -760,9 +822,6 @@ html[data-al-theme="bara"], html[data-al-theme="bara"] body, body[data-al-theme=
   --color-text-lighter: 132, 98, 115 !important;
   --color-blue: 143, 72, 118 !important;
   --color-blue-dim: 112, 53, 91 !important;
-  --color-gray-100: 252, 238, 236 !important;
-  --color-gray-200: 244, 224, 224 !important;
-  --color-gray-300: 224, 198, 204 !important;
   --color-gray-400: 190, 160, 170 !important;
   --color-gray-600: 122, 90, 106 !important;
   --color-gray-700: 97, 67, 82 !important;
@@ -795,9 +854,6 @@ html[data-al-theme="haze"], html[data-al-theme="haze"] body, body[data-al-theme=
   --color-text-lighter: 108, 112, 133 !important;
   --color-blue: 91, 72, 148 !important;
   --color-blue-dim: 70, 54, 117 !important;
-  --color-gray-100: 240, 233, 224 !important;
-  --color-gray-200: 232, 224, 214 !important;
-  --color-gray-300: 200, 204, 218 !important;
   --color-gray-400: 164, 168, 184 !important;
   --color-gray-600: 98, 102, 122 !important;
   --color-gray-700: 74, 79, 99 !important;
@@ -830,9 +886,6 @@ html[data-al-theme="pastel"], html[data-al-theme="pastel"] body, body[data-al-th
   --color-text-lighter: 100, 117, 110 !important;
   --color-blue: 28, 99, 80 !important;
   --color-blue-dim: 20, 75, 60 !important;
-  --color-gray-100: 250, 247, 240 !important;
-  --color-gray-200: 239, 234, 224 !important;
-  --color-gray-300: 204, 196, 178 !important;
   --color-gray-400: 170, 162, 144 !important;
   --color-gray-600: 92, 108, 102 !important;
   --color-gray-700: 66, 82, 76 !important;

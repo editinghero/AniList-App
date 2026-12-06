@@ -54,7 +54,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
@@ -122,8 +121,8 @@ fun FloatingAniListTopBar(
     val glassBorder = if (isDark) GlassBorderDark else GlassBorderLight
     val actionFill = if (isDark) GlassActionBgDark else GlassActionBgLight
     val primaryText = if (isDark) AniListWhite else AniListInkLight
-    val badgeBorderColor = MaterialTheme.colorScheme.background
-    val badgeContentColor = if (animatedAccent.luminance() > 0.55f) Color(0xFF11111B) else AniListWhite
+    val badgeBorderColor = MaterialTheme.colorScheme.surface
+    val unreadDotColor = if (isDark) Color(0xFFFF4D61) else Color(0xFFD93044)
 
     Box(
         modifier = modifier
@@ -324,25 +323,15 @@ fun FloatingAniListTopBar(
                             )
                         }
                         if (swapForumNotification && unreadNotifications > 0) {
-                            val badgeText = if (unreadNotifications > 99) "99+" else unreadNotifications.toString()
                             Box(
                                 modifier = Modifier
-                                    .offset(x = (-1).dp, y = 1.dp)
+                                    .offset(x = (-4).dp, y = 4.dp)
+                                    .size(9.dp)
                                     .clip(CircleShape)
-                                    .background(animatedAccent)
-                                    .border(1.dp, badgeBorderColor, CircleShape)
-                                    .padding(horizontal = 4.dp, vertical = 1.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    text = badgeText,
-                                    color = badgeContentColor,
-                                    fontSize = 8.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    lineHeight = 9.sp,
-                                    maxLines = 1,
-                                )
-                            }
+                                    .background(unreadDotColor)
+                                    .border(1.5.dp, badgeBorderColor, CircleShape)
+                                    .testTag("top_notification_unread_dot"),
+                            )
                         }
                     }
 
@@ -536,7 +525,8 @@ fun FloatingAniListBottomBar(
     val activePillFill = if (isDark) GlassActivePillDark else GlassActivePillLight
     val inactiveTint = if (isDark) AniListSoftTextDark else AniListSoftTextLight
     val activeLabelTint = if (isDark) AniListWhite else AniListInkLight
-    val badgeBorderColor = MaterialTheme.colorScheme.background
+    val badgeBorderColor = MaterialTheme.colorScheme.surface
+    val unreadDotColor = if (isDark) Color(0xFFFF4D61) else Color(0xFFD93044)
 
     Box(
         modifier = modifier
@@ -589,6 +579,7 @@ fun FloatingAniListBottomBar(
                     inactiveTint = inactiveTint,
                     activeLabelTint = activeLabelTint,
                     badgeBorderColor = badgeBorderColor,
+                    unreadDotColor = unreadDotColor,
                     badgeCount = badgeCount,
                     onClick = {
                         AniListHaptics.play(context, "nav", view)
@@ -610,6 +601,7 @@ private fun FloatingBottomNavItem(
     inactiveTint: Color,
     activeLabelTint: Color,
     badgeBorderColor: Color,
+    unreadDotColor: Color,
     badgeCount: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -649,7 +641,6 @@ private fun FloatingBottomNavItem(
         label = "nav_label_tint",
     )
 
-    val badgeContentColor = if (accentColor.luminance() > 0.55f) Color(0xFF11111B) else AniListWhite
     val label = stringResource(spec.labelRes)
 
     Box(
@@ -682,25 +673,15 @@ private fun FloatingBottomNavItem(
                         .scale(iconScale),
                 )
                 if (badgeCount > 0) {
-                    val badgeText = if (badgeCount > 99) "99+" else badgeCount.toString()
                     Box(
                         modifier = Modifier
-                            .offset(x = 8.dp, y = (-5).dp)
+                            .offset(x = 2.dp, y = (-2).dp)
+                            .size(8.5.dp)
                             .clip(CircleShape)
-                            .background(accentColor)
-                            .border(1.dp, badgeBorderColor, CircleShape)
-                            .padding(horizontal = 4.dp, vertical = 1.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = badgeText,
-                            color = badgeContentColor,
-                            fontSize = 8.sp,
-                            fontWeight = FontWeight.Bold,
-                            lineHeight = 9.sp,
-                            maxLines = 1,
-                        )
-                    }
+                            .background(unreadDotColor)
+                            .border(1.5.dp, badgeBorderColor, CircleShape)
+                            .testTag("bottom_notification_unread_dot"),
+                    )
                 }
             }
 

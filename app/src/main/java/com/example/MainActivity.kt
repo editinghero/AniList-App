@@ -136,6 +136,8 @@ class MainActivity : ComponentActivity() {
             },
         )
 
+        webEngine.warmUp()
+
         val initialUrl = extractDeepLink(intent) ?: AniListSiteConfig.HOME_URL
         val createdWebView = getOrCreateWebView()
         if (savedInstanceState != null) {
@@ -170,6 +172,10 @@ class MainActivity : ComponentActivity() {
 
             LaunchedEffect(uiState.swapForumNotification) {
                 webEngine.applySwapForumNotification(webView, uiState.swapForumNotification)
+            }
+
+            LaunchedEffect(uiState.isOnline) {
+                webEngine.updateNetworkCacheMode(webView, uiState.isOnline)
             }
 
             LaunchedEffect(Unit) {

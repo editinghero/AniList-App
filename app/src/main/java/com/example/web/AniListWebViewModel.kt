@@ -301,7 +301,7 @@ class AniListWebViewModel(application: Application) : AndroidViewModel(applicati
         if (pendingLoadedReveal) return
         pendingLoadedReveal = true
         val elapsed = SystemClock.elapsedRealtime() - bootStartTimeMs
-        val remainingMs = (650L - elapsed).coerceAtLeast(0L)
+        val remainingMs = (240L - elapsed).coerceAtLeast(0L)
         viewModelScope.launch {
             if (remainingMs > 0L) {
                 delay(remainingMs)

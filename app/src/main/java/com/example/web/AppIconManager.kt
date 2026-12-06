@@ -17,7 +17,7 @@ object AppIconManager {
         CustomThemeId.VICE to "LauncherVice",
         CustomThemeId.NOIR to "LauncherNoir",
         CustomThemeId.VELVET to "LauncherVelvet",
-        CustomThemeId.BUDOU to "LauncherBudou",
+        "budou" to "LauncherCatppuccin",
         CustomThemeId.UMI to "LauncherUmi",
         CustomThemeId.CYBER to "LauncherCyber",
         CustomThemeId.STICKY to "LauncherSticky",

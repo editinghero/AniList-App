@@ -16,6 +16,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -147,6 +148,7 @@ class AniListWebEngine(
     private val onExitFullscreen: () -> Unit,
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val assetCache = AniListAssetCache(context)
 
     @Volatile
     private var lastStatusDp: Int = 28
@@ -179,6 +181,19 @@ class AniListWebEngine(
         runCatching {
             context.assets.open("inject/anilist_inject.js").bufferedReader().use { it.readText() }
         }.getOrDefault("")
+    }
+
+    fun warmUp() {
+        assetCache.warmUp()
+    }
+
+    fun updateNetworkCacheMode(webView: WebView?, isOnline: Boolean) {
+        assetCache.isOnline = isOnline
+        webView?.settings?.cacheMode = if (isOnline) {
+            WebSettings.LOAD_DEFAULT
+        } else {
+            WebSettings.LOAD_CACHE_ELSE_NETWORK
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -248,6 +263,13 @@ class AniListWebEngine(
         }
 
         webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?,
+            ): WebResourceResponse? {
+                return assetCache.intercept(request) ?: super.shouldInterceptRequest(view, request)
+            }
+
             override fun shouldOverrideUrlLoading(
                 view: WebView?,
                 request: WebResourceRequest?,
