@@ -39,7 +39,19 @@
   var activeCustomTheme = window.__alActiveCustomTheme || 'none';
   var swapForumNotif = !!window.__alSwapForumNotif;
   var autoHideNavbar = !!window.__alAutoHideNavbar;
-  var lastShowTopSpace = true;
+  var lastShowTopSpace = false;
+  var lastIsLandingState = false;
+  var pendingNonHomeUntil = 0;
+
+  function isHomeRoutePath(rawPath) {
+    var p = (typeof rawPath === 'string' ? rawPath : (window.location.pathname || '/')).toLowerCase().replace(/\/+$/, '');
+    return p === '' || p === '/home';
+  }
+
+  function isTopBarAllowedNow() {
+    if (pendingNonHomeUntil > Date.now()) return false;
+    return isHomeRoutePath();
+  }
 
   function readCollapsedPref(key, defaultCollapsed) {
     try {
@@ -520,7 +532,8 @@
 
   function syncBlurVisibilityImmediate(scrollVisible) {
     try {
-      var showTop = !!lastShowTopSpace && !!scrollVisible;
+      var onHome = isTopBarAllowedNow();
+      var showTop = onHome && !!lastShowTopSpace && !!scrollVisible;
       var showBottom = !autoHideNavbar || !!scrollVisible;
       var topVeil = document.getElementById('al-top-blur-veil');
       if (topVeil) {
@@ -550,13 +563,17 @@
       if (typeof navDp === 'number') {
         root.style.setProperty('--al-nav-inset', navDp + 'px');
       }
-      lastShowTopSpace = !!hasTopSpace;
+      var onHome = isTopBarAllowedNow();
+      var effectiveHasTop = !!hasTopSpace && onHome;
+      var effectiveTopVisible = !!topBarVisible && onHome;
+      lastShowTopSpace = effectiveHasTop;
+      lastIsLandingState = !!isLanding;
       var showBottom = typeof bottomBarVisible === 'boolean' ? bottomBarVisible : true;
       ensureBlurElements();
-      updateBodyLayoutClasses(hasTopSpace, isLanding);
+      updateBodyLayoutClasses(effectiveHasTop, isLanding);
       var topVeil = document.getElementById('al-top-blur-veil');
       if (topVeil) {
-        if (topBarVisible) {
+        if (effectiveTopVisible) {
           topVeil.classList.remove('al-veil-compact');
         } else {
           topVeil.classList.add('al-veil-compact');
@@ -572,7 +589,7 @@
       }
       var topPill = document.getElementById('al-top-pill-blur');
       if (topPill) {
-        topPill.classList.toggle('al-pill-hidden', !topBarVisible);
+        topPill.classList.toggle('al-pill-hidden', !effectiveTopVisible);
       }
       var bottomPill = document.getElementById('al-bottom-pill-blur');
       if (bottomPill) {
@@ -586,17 +603,25 @@
       ensureBlurElements();
       var el = document.getElementById(which === 'top' ? 'al-top-pill-blur' : 'al-bottom-pill-blur');
       if (!el) return;
-      if (visible && widthDp > 0 && heightDp > 0) {
+      var effectiveVisible = which === 'top' ? (!!visible && isTopBarAllowedNow()) : !!visible;
+      if (effectiveVisible && widthDp > 0 && heightDp > 0) {
         el.style.left = leftDp + 'px';
         el.style.top = topDp + 'px';
         el.style.width = widthDp + 'px';
         el.style.height = heightDp + 'px';
       }
-      el.classList.toggle('al-pill-hidden', !visible);
+      el.classList.toggle('al-pill-hidden', !effectiveVisible);
     } catch (_) {}
   };
 
   window.__alNavigate = function (path) {
+    var targetIsHome = isHomeRoutePath(path);
+    pendingNonHomeUntil = targetIsHome ? 0 : (Date.now() + 900);
+    lastShowTopSpace = targetIsHome;
+    if (!targetIsHome) {
+      updateBodyLayoutClasses(false, false);
+      syncBlurVisibilityImmediate(true);
+    }
     try {
       var appEl = document.querySelector('#app');
       var router = null;
@@ -1091,10 +1116,17 @@
   function scheduleSync() {
     if (syncRaf) cancelAnimationFrame(syncRaf);
     syncRaf = requestAnimationFrame(function () {
+      if (!isHomeRoutePath()) {
+        pendingNonHomeUntil = 0;
+      }
+      var onHome = isTopBarAllowedNow();
+      lastShowTopSpace = onHome;
       applyCustomThemeDom(activeCustomTheme);
       syncSwapTogglesDom(swapForumNotif);
       syncAutoHideTogglesDom(autoHideNavbar);
       ensureBlurElements();
+      updateBodyLayoutClasses(onHome, lastIsLandingState);
+      syncBlurVisibilityImmediate(lastTopBarScrollVisible);
       ensureCustomThemeColumns();
       recolorSpaLoadingBars();
       syncTheme();

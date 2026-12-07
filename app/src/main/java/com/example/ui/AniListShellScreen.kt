@@ -237,8 +237,14 @@ fun AniListShellScreen(
                 .statusBarsPadding()
                 .padding(top = 6.dp),
         ) {
+            var latestMeasuredTop by remember { mutableStateOf(BlurPillRect()) }
             val topSettled = transition.currentState == EnterExitState.Visible &&
                 transition.targetState == EnterExitState.Visible
+            LaunchedEffect(topSettled, latestMeasuredTop) {
+                if (topSettled && latestMeasuredTop.widthDp > 0f) {
+                    topPillRect = latestMeasuredTop
+                }
+            }
             FloatingAniListTopBar(
                 isDark = uiState.syncedTheme.isDark,
                 accentColor = accentColor,
@@ -253,6 +259,7 @@ fun AniListShellScreen(
                 onSettingsClick = onSettingsClick,
                 onSignInClick = onSignInClick,
                 onPillBoundsChanged = { rect ->
+                    latestMeasuredTop = rect
                     if (topSettled) {
                         topPillRect = rect
                     }
@@ -274,8 +281,14 @@ fun AniListShellScreen(
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding(),
         ) {
+            var latestMeasuredBottom by remember { mutableStateOf(BlurPillRect()) }
             val bottomSettled = transition.currentState == EnterExitState.Visible &&
                 transition.targetState == EnterExitState.Visible
+            LaunchedEffect(bottomSettled, latestMeasuredBottom) {
+                if (bottomSettled && latestMeasuredBottom.widthDp > 0f) {
+                    bottomPillRect = latestMeasuredBottom
+                }
+            }
             FloatingAniListBottomBar(
                 isDark = uiState.syncedTheme.isDark,
                 accentColor = accentColor,
@@ -285,6 +298,7 @@ fun AniListShellScreen(
                 unreadNotifications = uiState.unreadNotifications,
                 onSelectTab = onSelectTab,
                 onPillBoundsChanged = { rect ->
+                    latestMeasuredBottom = rect
                     if (bottomSettled) {
                         bottomPillRect = rect
                     }

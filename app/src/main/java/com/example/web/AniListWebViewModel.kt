@@ -77,6 +77,8 @@ class AniListWebViewModel(application: Application) : AndroidViewModel(applicati
     private var hydratedTheme = false
     private var hydratedSwap = false
     private var hydratedAutoHide = false
+    private var pendingNavPath: String? = null
+    private var pendingNavAtMs: Long = 0L
 
     init {
         connectivityMonitor.start()
@@ -167,6 +169,8 @@ class AniListWebViewModel(application: Application) : AndroidViewModel(applicati
     fun targetPathForSignIn(): String = "/login"
 
     fun onTabSelectedOptimistic(tab: AniTab) {
+        pendingNavPath = cleanPath(targetPathForTab(tab))
+        pendingNavAtMs = SystemClock.elapsedRealtime()
         _uiState.update { state ->
             state.copy(
                 activeTab = tab,
@@ -176,7 +180,9 @@ class AniListWebViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun onHeaderDestinationSelected() {
+    fun onHeaderDestinationSelected(targetPath: String? = null) {
+        pendingNavPath = targetPath?.let { cleanPath(it) }
+        pendingNavAtMs = SystemClock.elapsedRealtime()
         _uiState.update {
             it.copy(
                 activeTab = null,
@@ -254,6 +260,20 @@ class AniListWebViewModel(application: Application) : AndroidViewModel(applicati
     fun onRouteChanged(url: String?) {
         if (url.isNullOrBlank() || !url.startsWith("http")) return
         val path = cleanPath(url)
+        val pending = pendingNavPath
+        if (pending != null) {
+            val elapsed = SystemClock.elapsedRealtime() - pendingNavAtMs
+            val reachedTarget = path == pending || (pending.isNotEmpty() && path.startsWith("$pending/"))
+            if (reachedTarget || elapsed > 900L) {
+                pendingNavPath = null
+            } else {
+                val pendingIsHome = pending.isEmpty() || pending == "/home"
+                val pathIsHome = path.isEmpty() || path == "/home"
+                if (pendingIsHome != pathIsHome) {
+                    return
+                }
+            }
+        }
         val resolvedTab = resolveTab(path)
         val isHomeOrLanding = resolvedTab == AniTab.HOME
         _uiState.update { state ->

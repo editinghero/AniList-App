@@ -240,25 +240,28 @@ class MainActivity : ComponentActivity() {
                         }
                     },
                     onTopForumOrNotificationClick = {
-                        viewModel.onHeaderDestinationSelected()
                         val targetPath = if (uiState.swapForumNotification) {
                             viewModel.targetPathForNotifications()
                         } else {
                             viewModel.targetPathForForum()
                         }
+                        viewModel.onHeaderDestinationSelected(targetPath)
                         webEngine.navigateToPath(webView, targetPath)
                     },
                     onProfileClick = {
-                        viewModel.onHeaderDestinationSelected()
-                        webEngine.navigateToPath(webView, viewModel.targetPathForProfile())
+                        val targetPath = viewModel.targetPathForProfile()
+                        viewModel.onHeaderDestinationSelected(targetPath)
+                        webEngine.navigateToPath(webView, targetPath)
                     },
                     onSettingsClick = {
-                        viewModel.onHeaderDestinationSelected()
-                        webEngine.navigateToPath(webView, viewModel.targetPathForSettings())
+                        val targetPath = viewModel.targetPathForSettings()
+                        viewModel.onHeaderDestinationSelected(targetPath)
+                        webEngine.navigateToPath(webView, targetPath)
                     },
                     onSignInClick = {
-                        viewModel.onHeaderDestinationSelected()
-                        webEngine.navigateToPath(webView, viewModel.targetPathForSignIn())
+                        val targetPath = viewModel.targetPathForSignIn()
+                        viewModel.onHeaderDestinationSelected(targetPath)
+                        webEngine.navigateToPath(webView, targetPath)
                     },
                     onInsetsChanged = { statusDp, navDp, topBarDp, bottomBarDp, topBarVisible, bottomBarVisible, hasTopSpace, isLanding ->
                         webEngine.updateWebInsets(
