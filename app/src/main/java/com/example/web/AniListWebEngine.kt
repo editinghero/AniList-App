@@ -28,6 +28,7 @@ class AniListJsBridge(
     private val onThemeChangedCallback: (bgHex: String?, surfaceHex: String?, primaryHex: String?, isDark: Boolean) -> Unit,
     private val onCustomThemeSelectedCallback: (themeId: String) -> Unit,
     private val onSwapForumNotificationChangedCallback: (swapped: Boolean) -> Unit,
+    private val onAutoHideNavbarChangedCallback: (enabled: Boolean) -> Unit,
     private val onRouteChangedCallback: (url: String) -> Unit,
     private val onUserStateChangedCallback: (
         username: String,
@@ -54,6 +55,11 @@ class AniListJsBridge(
     @JavascriptInterface
     fun onSwapForumNotificationChanged(swapped: Boolean) {
         onSwapForumNotificationChangedCallback(swapped)
+    }
+
+    @JavascriptInterface
+    fun onAutoHideNavbarChanged(enabled: Boolean) {
+        onAutoHideNavbarChangedCallback(enabled)
     }
 
     @JavascriptInterface
@@ -119,6 +125,7 @@ class AniListWebEngine(
     private val onThemeChanged: (bgHex: String?, surfaceHex: String?, primaryHex: String?, isDark: Boolean) -> Unit,
     private val onCustomThemeSelected: (themeId: String) -> Unit,
     private val onSwapForumNotificationChanged: (swapped: Boolean) -> Unit,
+    private val onAutoHideNavbarChanged: (enabled: Boolean) -> Unit,
     private val onRouteChanged: (url: String) -> Unit,
     private val onUserStateChanged: (
         username: String,
@@ -157,7 +164,11 @@ class AniListWebEngine(
     @Volatile
     private var lastBottomBarDp: Int = 92
     @Volatile
+    private var lastNavDp: Int = 18
+    @Volatile
     private var lastTopBarVisible: Boolean = true
+    @Volatile
+    private var lastBottomBarVisible: Boolean = true
     @Volatile
     private var lastHasTopSpace: Boolean = true
     @Volatile
@@ -166,6 +177,8 @@ class AniListWebEngine(
     private var lastCustomThemeId: String = CustomThemeId.NONE
     @Volatile
     private var lastSwapForumNotification: Boolean = false
+    @Volatile
+    private var lastAutoHideNavbar: Boolean = false
     @Volatile
     private var lastTopPillRect: BlurPillRect = BlurPillRect()
     @Volatile
@@ -242,6 +255,10 @@ class AniListWebEngine(
             onSwapForumNotificationChangedCallback = { swapped ->
                 lastSwapForumNotification = swapped
                 mainHandler.post { onSwapForumNotificationChanged(swapped) }
+            },
+            onAutoHideNavbarChangedCallback = { enabled ->
+                lastAutoHideNavbar = enabled
+                mainHandler.post { onAutoHideNavbarChanged(enabled) }
             },
             onRouteChangedCallback = { url -> mainHandler.post { onRouteChanged(url) } },
             onUserStateChangedCallback = { username, avatar, unread, signedIn, isLanding ->
@@ -439,6 +456,7 @@ class AniListWebEngine(
         }
         applyCustomTheme(webView, lastCustomThemeId)
         applySwapForumNotification(webView, lastSwapForumNotification)
+        applyAutoHideNavbar(webView, lastAutoHideNavbar)
         applyWebInsets(webView)
         applyPillRect(webView, "top", lastTopPillRect)
         applyPillRect(webView, "bottom", lastBottomPillRect)
@@ -465,19 +483,33 @@ class AniListWebEngine(
         }
     }
 
+    fun applyAutoHideNavbar(webView: WebView?, enabled: Boolean) {
+        lastAutoHideNavbar = enabled
+        if (webView != null && isAniListPage(webView.url)) {
+            webView.evaluateJavascript(
+                "window.__alAutoHideNavbar=$enabled;if(typeof window.__alApplyAutoHideNavbar==='function'){window.__alApplyAutoHideNavbar($enabled);}",
+                null,
+            )
+        }
+    }
+
     fun updateWebInsets(
         webView: WebView?,
         statusDp: Int,
+        navDp: Int,
         topBarDp: Int,
         bottomBarDp: Int,
         topBarVisible: Boolean,
+        bottomBarVisible: Boolean,
         hasTopSpace: Boolean,
         isLanding: Boolean,
     ) {
         lastStatusDp = statusDp
+        lastNavDp = navDp
         lastTopBarDp = topBarDp
         lastBottomBarDp = bottomBarDp
         lastTopBarVisible = topBarVisible
+        lastBottomBarVisible = bottomBarVisible
         lastHasTopSpace = hasTopSpace
         lastIsLanding = isLanding
         if (webView != null && isAniListPage(webView.url)) {
@@ -497,7 +529,7 @@ class AniListWebEngine(
     }
 
     private fun applyWebInsets(webView: WebView) {
-        val script = "if(typeof window.__alUpdateInsets==='function'){window.__alUpdateInsets($lastStatusDp,$lastTopBarDp,$lastBottomBarDp,$lastTopBarVisible,$lastHasTopSpace,$lastIsLanding);}"
+        val script = "if(typeof window.__alUpdateInsets==='function'){window.__alUpdateInsets($lastStatusDp,$lastTopBarDp,$lastBottomBarDp,$lastTopBarVisible,$lastHasTopSpace,$lastIsLanding,$lastBottomBarVisible,$lastNavDp);}"
         webView.evaluateJavascript(script, null)
     }
 

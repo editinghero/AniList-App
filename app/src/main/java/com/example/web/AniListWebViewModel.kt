@@ -51,9 +51,13 @@ data class AniListUiState(
     val avatarUrl: String = "",
     val unreadNotifications: Int = 0,
     val swapForumNotification: Boolean = false,
+    val autoHideNavbar: Boolean = false,
 ) {
     val isTopBarShown: Boolean
         get() = showTopBar && isTopBarScrollVisible
+
+    val isBottomBarShown: Boolean
+        get() = !autoHideNavbar || isTopBarScrollVisible
 }
 
 class AniListWebViewModel(application: Application) : AndroidViewModel(application) {
@@ -72,6 +76,7 @@ class AniListWebViewModel(application: Application) : AndroidViewModel(applicati
     private var pendingLoadedReveal = false
     private var hydratedTheme = false
     private var hydratedSwap = false
+    private var hydratedAutoHide = false
 
     init {
         connectivityMonitor.start()
@@ -91,6 +96,15 @@ class AniListWebViewModel(application: Application) : AndroidViewModel(applicati
                 if (!hydratedSwap) {
                     hydratedSwap = true
                     _uiState.update { it.copy(swapForumNotification = swapped) }
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            themeStore.autoHideNavbarFlow.collect { enabled ->
+                if (!hydratedAutoHide) {
+                    hydratedAutoHide = true
+                    _uiState.update { it.copy(autoHideNavbar = enabled) }
                 }
             }
         }
@@ -202,6 +216,18 @@ class AniListWebViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    fun onAutoHideNavbarChanged(enabled: Boolean) {
+        _uiState.update { state ->
+            state.copy(
+                autoHideNavbar = enabled,
+                isTopBarScrollVisible = true,
+            )
+        }
+        viewModelScope.launch {
+            themeStore.saveAutoHideNavbar(enabled)
+        }
+    }
+
     fun onThemeSynced(bgHex: String?, surfaceHex: String?, primaryHex: String?, isDark: Boolean) {
         val current = _uiState.value.syncedTheme
         if (current.customThemeId != CustomThemeId.NONE) return
@@ -232,11 +258,12 @@ class AniListWebViewModel(application: Application) : AndroidViewModel(applicati
         val isHomeOrLanding = resolvedTab == AniTab.HOME
         _uiState.update { state ->
             val inferredLanding = !state.isSignedIn && path.isEmpty()
+            val pathChanged = cleanPath(state.currentUrl) != path
             state.copy(
                 currentUrl = url,
                 activeTab = resolvedTab,
                 showTopBar = isHomeOrLanding,
-                isTopBarScrollVisible = if (isHomeOrLanding && state.activeTab != AniTab.HOME) true else state.isTopBarScrollVisible,
+                isTopBarScrollVisible = if (pathChanged) true else state.isTopBarScrollVisible,
                 isLandingPage = inferredLanding,
             )
         }

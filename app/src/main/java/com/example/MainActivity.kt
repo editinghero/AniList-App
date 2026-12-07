@@ -85,6 +85,9 @@ class MainActivity : ComponentActivity() {
             onSwapForumNotificationChanged = { swapped ->
                 viewModel.onSwapForumNotificationChanged(swapped)
             },
+            onAutoHideNavbarChanged = { enabled ->
+                viewModel.onAutoHideNavbarChanged(enabled)
+            },
             onRouteChanged = { url ->
                 viewModel.onRouteChanged(url)
             },
@@ -174,6 +177,10 @@ class MainActivity : ComponentActivity() {
                 webEngine.applySwapForumNotification(webView, uiState.swapForumNotification)
             }
 
+            LaunchedEffect(uiState.autoHideNavbar) {
+                webEngine.applyAutoHideNavbar(webView, uiState.autoHideNavbar)
+            }
+
             LaunchedEffect(uiState.isOnline) {
                 webEngine.updateNetworkCacheMode(webView, uiState.isOnline)
             }
@@ -253,13 +260,15 @@ class MainActivity : ComponentActivity() {
                         viewModel.onHeaderDestinationSelected()
                         webEngine.navigateToPath(webView, viewModel.targetPathForSignIn())
                     },
-                    onInsetsChanged = { statusDp, topBarDp, bottomBarDp, topBarVisible, hasTopSpace, isLanding ->
+                    onInsetsChanged = { statusDp, navDp, topBarDp, bottomBarDp, topBarVisible, bottomBarVisible, hasTopSpace, isLanding ->
                         webEngine.updateWebInsets(
                             webView = webView,
                             statusDp = statusDp,
+                            navDp = navDp,
                             topBarDp = topBarDp,
                             bottomBarDp = bottomBarDp,
                             topBarVisible = topBarVisible,
+                            bottomBarVisible = bottomBarVisible,
                             hasTopSpace = hasTopSpace,
                             isLanding = isLanding,
                         )

@@ -190,6 +190,7 @@ class ThemeSyncStore(private val context: Context) {
         val IS_DARK = booleanPreferencesKey("is_dark")
         val CUSTOM_THEME = stringPreferencesKey("custom_theme_id")
         val SWAP_FORUM_NOTIFICATION = booleanPreferencesKey("swap_forum_notification")
+        val AUTO_HIDE_NAVBAR = booleanPreferencesKey("auto_hide_navbar")
     }
 
     val syncedThemeFlow: Flow<SyncedAniListTheme> = context.aniListThemeDataStore.data.map { prefs ->
@@ -212,6 +213,10 @@ class ThemeSyncStore(private val context: Context) {
         prefs[Keys.SWAP_FORUM_NOTIFICATION] ?: false
     }
 
+    val autoHideNavbarFlow: Flow<Boolean> = context.aniListThemeDataStore.data.map { prefs ->
+        prefs[Keys.AUTO_HIDE_NAVBAR] ?: false
+    }
+
     suspend fun save(theme: SyncedAniListTheme) {
         context.aniListThemeDataStore.edit { prefs ->
             prefs[Keys.BG] = theme.backgroundArgb
@@ -226,6 +231,12 @@ class ThemeSyncStore(private val context: Context) {
     suspend fun saveSwapForumNotification(swapped: Boolean) {
         context.aniListThemeDataStore.edit { prefs ->
             prefs[Keys.SWAP_FORUM_NOTIFICATION] = swapped
+        }
+    }
+
+    suspend fun saveAutoHideNavbar(enabled: Boolean) {
+        context.aniListThemeDataStore.edit { prefs ->
+            prefs[Keys.AUTO_HIDE_NAVBAR] = enabled
         }
     }
 

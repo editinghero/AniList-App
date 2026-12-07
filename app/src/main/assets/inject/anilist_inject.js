@@ -38,6 +38,7 @@
 
   var activeCustomTheme = window.__alActiveCustomTheme || 'none';
   var swapForumNotif = !!window.__alSwapForumNotif;
+  var autoHideNavbar = !!window.__alAutoHideNavbar;
 
   function readCollapsedPref(key, defaultCollapsed) {
     try {
@@ -171,7 +172,7 @@
   function syncSwapTogglesDom(swapped) {
     swapForumNotif = !!swapped;
     window.__alSwapForumNotif = swapForumNotif;
-    var rows = document.querySelectorAll('.al-swap-toggle-row');
+    var rows = document.querySelectorAll('.al-swap-toggle-row[data-al-toggle="swap"]');
     for (var i = 0; i < rows.length; i++) {
       rows[i].setAttribute('aria-checked', swapForumNotif ? 'true' : 'false');
       var sw = rows[i].querySelector('.al-swap-switch');
@@ -193,6 +194,41 @@
     }
     if (bridge && typeof bridge.onSwapForumNotificationChanged === 'function') {
       try { bridge.onSwapForumNotificationChanged(next); } catch (_) {}
+    }
+  }
+
+  function syncAutoHideTogglesDom(enabled) {
+    autoHideNavbar = !!enabled;
+    window.__alAutoHideNavbar = autoHideNavbar;
+    var rows = document.querySelectorAll('.al-swap-toggle-row[data-al-toggle="autohide"]');
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].setAttribute('aria-checked', autoHideNavbar ? 'true' : 'false');
+      var sw = rows[i].querySelector('.al-swap-switch');
+      if (sw) sw.classList.toggle('al-switch-on', autoHideNavbar);
+    }
+  }
+
+  window.__alApplyAutoHideNavbar = function (enabled) {
+    syncAutoHideTogglesDom(enabled);
+    ensureCustomThemeColumns();
+  };
+
+  function toggleAutoHideNavbar() {
+    var next = !autoHideNavbar;
+    syncAutoHideTogglesDom(next);
+    downScrollAccum = 0;
+    upScrollAccum = 0;
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+    lastTopBarScrollVisible = true;
+    var bridge = getBridge();
+    if (bridge && typeof bridge.haptic === 'function') {
+      try { bridge.haptic('confirm'); } catch (_) {}
+    }
+    if (bridge && typeof bridge.onAutoHideNavbarChanged === 'function') {
+      try { bridge.onAutoHideNavbarChanged(next); } catch (_) {}
     }
   }
 
@@ -269,6 +305,7 @@
   function buildSwapToggleRow() {
     var row = document.createElement('div');
     row.className = 'al-swap-toggle-row';
+    row.setAttribute('data-al-toggle', 'swap');
     row.setAttribute('role', 'switch');
     row.setAttribute('tabindex', '0');
     row.setAttribute('aria-checked', swapForumNotif ? 'true' : 'false');
@@ -295,6 +332,36 @@
     return row;
   }
 
+  function buildAutoHideToggleRow() {
+    var row = document.createElement('div');
+    row.className = 'al-swap-toggle-row';
+    row.setAttribute('data-al-toggle', 'autohide');
+    row.setAttribute('role', 'switch');
+    row.setAttribute('tabindex', '0');
+    row.setAttribute('aria-checked', autoHideNavbar ? 'true' : 'false');
+
+    var label = document.createElement('span');
+    label.className = 'al-swap-toggle-label';
+    label.textContent = 'Auto-hide Navbar on Scroll';
+
+    var sw = document.createElement('div');
+    sw.className = 'al-swap-switch' + (autoHideNavbar ? ' al-switch-on' : '');
+    var thumb = document.createElement('div');
+    thumb.className = 'al-swap-switch-thumb';
+    sw.appendChild(thumb);
+
+    row.appendChild(label);
+    row.appendChild(sw);
+
+    row.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      toggleAutoHideNavbar();
+    });
+
+    return row;
+  }
+
   function buildCustomThemeSection() {
     var section = document.createElement('div');
     section.className = 'al-custom-theme-section';
@@ -308,6 +375,7 @@
     section.appendChild(buildPresetGroup('Dark', DARK_PRESETS));
     section.appendChild(buildPresetGroup('Light', LIGHT_PRESETS));
     section.appendChild(buildSwapToggleRow());
+    section.appendChild(buildAutoHideToggleRow());
     return section;
   }
 
@@ -448,12 +516,16 @@
     document.body.classList.toggle('al-top-bar-space', !!hasTopSpace && !isHeroPage && !isLanding);
   }
 
-  window.__alUpdateInsets = function (statusDp, topBarDp, bottomBarDp, topBarVisible, hasTopSpace, isLanding) {
+  window.__alUpdateInsets = function (statusDp, topBarDp, bottomBarDp, topBarVisible, hasTopSpace, isLanding, bottomBarVisible, navDp) {
     try {
       var root = document.documentElement;
       root.style.setProperty('--al-status-inset', statusDp + 'px');
       root.style.setProperty('--al-top-inset', topBarDp + 'px');
       root.style.setProperty('--al-bottom-inset', bottomBarDp + 'px');
+      if (typeof navDp === 'number') {
+        root.style.setProperty('--al-nav-inset', navDp + 'px');
+      }
+      var showBottom = typeof bottomBarVisible === 'boolean' ? bottomBarVisible : true;
       ensureBlurElements();
       updateBodyLayoutClasses(hasTopSpace, isLanding);
       var topVeil = document.getElementById('al-top-blur-veil');
@@ -464,9 +536,21 @@
           topVeil.classList.add('al-veil-compact');
         }
       }
+      var bottomVeil = document.getElementById('al-bottom-blur-veil');
+      if (bottomVeil) {
+        if (showBottom) {
+          bottomVeil.classList.remove('al-veil-compact');
+        } else {
+          bottomVeil.classList.add('al-veil-compact');
+        }
+      }
       var topPill = document.getElementById('al-top-pill-blur');
       if (topPill) {
         topPill.classList.toggle('al-pill-hidden', !topBarVisible);
+      }
+      var bottomPill = document.getElementById('al-bottom-pill-blur');
+      if (bottomPill) {
+        bottomPill.classList.toggle('al-pill-hidden', !showBottom);
       }
     } catch (_) {}
   };
@@ -476,7 +560,7 @@
       ensureBlurElements();
       var el = document.getElementById(which === 'top' ? 'al-top-pill-blur' : 'al-bottom-pill-blur');
       if (!el) return;
-      if (widthDp > 0 && heightDp > 0) {
+      if (visible && widthDp > 0 && heightDp > 0) {
         el.style.left = leftDp + 'px';
         el.style.top = topDp + 'px';
         el.style.width = widthDp + 'px';
@@ -524,6 +608,7 @@
   if (window.__alNativeInitialized) {
     applyCustomThemeDom(activeCustomTheme);
     syncSwapTogglesDom(swapForumNotif);
+    syncAutoHideTogglesDom(autoHideNavbar);
     ensureBlurElements();
     ensureCustomThemeColumns();
     recolorSpaLoadingBars();
@@ -773,6 +858,17 @@
     }
   }
 
+  function resetScrollBarState() {
+    lastScrollY = 0;
+    downScrollAccum = 0;
+    upScrollAccum = 0;
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+    setTopBarScrollVisible(true);
+  }
+
   function handleScrollAndPull() {
     var bridge = getBridge();
     var scrollTop = Math.max(
@@ -781,12 +877,18 @@
       document.body ? document.body.scrollTop : 0
     );
 
+    var overlayOpen = hasOpenOverlay();
     if (bridge && typeof bridge.onPullToRefreshGateChanged === 'function') {
-      var canPull = scrollTop <= 2 && !hasOpenOverlay();
+      var canPull = scrollTop <= 2 && !overlayOpen;
       if (canPull !== lastCanPull) {
         lastCanPull = canPull;
         bridge.onPullToRefreshGateChanged(canPull);
       }
+    }
+
+    if (overlayOpen) {
+      lastScrollY = scrollTop;
+      return;
     }
 
     var delta = scrollTop - lastScrollY;
@@ -902,14 +1004,7 @@
   var origPushState = history.pushState;
   history.pushState = function () {
     var ret = origPushState.apply(this, arguments);
-    lastScrollY = 0;
-    downScrollAccum = 0;
-    upScrollAccum = 0;
-    if (hideTimer) {
-      clearTimeout(hideTimer);
-      hideTimer = null;
-    }
-    setTopBarScrollVisible(true);
+    resetScrollBarState();
     scheduleSync();
     return ret;
   };
@@ -927,6 +1022,7 @@
     syncRaf = requestAnimationFrame(function () {
       applyCustomThemeDom(activeCustomTheme);
       syncSwapTogglesDom(swapForumNotif);
+      syncAutoHideTogglesDom(autoHideNavbar);
       ensureBlurElements();
       ensureCustomThemeColumns();
       recolorSpaLoadingBars();
@@ -1126,7 +1222,10 @@
       touchMoved = true;
     }
   }, { passive: true });
-  window.addEventListener('popstate', scheduleSync, { passive: true });
+  window.addEventListener('popstate', function () {
+    resetScrollBarState();
+    scheduleSync();
+  }, { passive: true });
 
   var bodyObserver = new MutationObserver(scheduleSync);
   if (document.body) {

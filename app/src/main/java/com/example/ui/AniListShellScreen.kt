@@ -93,9 +93,11 @@ fun AniListShellScreen(
     onSignInClick: () -> Unit,
     onInsetsChanged: (
         statusDp: Int,
+        navDp: Int,
         topBarDp: Int,
         bottomBarDp: Int,
         topBarVisible: Boolean,
+        bottomBarVisible: Boolean,
         hasTopSpace: Boolean,
         isLanding: Boolean,
     ) -> Unit,
@@ -108,7 +110,7 @@ fun AniListShellScreen(
     val glassColor = Color(uiState.syncedTheme.glassArgb)
     val bgColor = if (isBooting) AniListBootBlack else Color(uiState.syncedTheme.backgroundArgb)
     val showTopPillNow = !isBooting && uiState.isTopBarShown && uiState.pageState !is AniListPageState.Error
-    val showBottomPillNow = !isBooting && uiState.pageState !is AniListPageState.Error
+    val showBottomPillNow = !isBooting && uiState.isBottomBarShown && uiState.pageState !is AniListPageState.Error
 
     val density = LocalDensity.current
     val statusTopPx = WindowInsets.statusBars.getTop(density)
@@ -130,17 +132,21 @@ fun AniListShellScreen(
 
     LaunchedEffect(
         statusDp,
+        navDp,
         topBarTotalDp,
         bottomBarTotalDp,
         showTopPillNow,
+        showBottomPillNow,
         uiState.showTopBar,
         uiState.isLandingPage,
     ) {
         onInsetsChanged(
             statusDp,
+            navDp,
             topBarTotalDp,
             bottomBarTotalDp,
             showTopPillNow,
+            showBottomPillNow,
             uiState.showTopBar,
             uiState.isLandingPage,
         )
@@ -249,11 +255,14 @@ fun AniListShellScreen(
 
         AnimatedVisibility(
             visible = showBottomPillNow,
-            enter = fadeIn(animationSpec = tween(220)) + slideInVertically(
-                animationSpec = tween(260),
-                initialOffsetY = { it / 2 },
+            enter = fadeIn(animationSpec = tween(200)) + slideInVertically(
+                animationSpec = tween(240),
+                initialOffsetY = { it },
             ),
-            exit = fadeOut(animationSpec = tween(180)),
+            exit = fadeOut(animationSpec = tween(180)) + slideOutVertically(
+                animationSpec = tween(220),
+                targetOffsetY = { it },
+            ),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding(),

@@ -2,6 +2,7 @@
   --al-top-inset: 72px;
   --al-bottom-inset: 94px;
   --al-status-inset: 28px;
+  --al-nav-inset: 18px;
   --al-accent-rgb: 2, 169, 255;
   --al-accent-dim-rgb: 2, 136, 209;
   --al-veil-rgb: 9, 14, 22;
@@ -101,6 +102,18 @@ body.al-landing-page .landing {
   backdrop-filter: blur(18px) saturate(165%);
   -webkit-mask-image: linear-gradient(to top, black 0%, black 50%, transparent 100%);
   mask-image: linear-gradient(to top, black 0%, black 50%, transparent 100%);
+  transition: height 220ms ease, opacity 220ms ease;
+}
+
+#al-bottom-blur-veil.al-veil-compact {
+  height: calc(var(--al-nav-inset) + 8px);
+  background: linear-gradient(
+    to top,
+    rgba(var(--al-veil-rgb), 0.30) 0%,
+    rgba(var(--al-veil-rgb), 0) 100%
+  );
+  -webkit-backdrop-filter: blur(8px) saturate(135%);
+  backdrop-filter: blur(8px) saturate(135%);
 }
 
 #al-top-pill-blur,
@@ -1019,6 +1032,10 @@ html[data-al-theme="pastel"], html[data-al-theme="pastel"] body, body[data-al-th
   box-sizing: border-box;
   width: 100%;
   max-width: 340px;
+}
+
+.al-swap-toggle-row + .al-swap-toggle-row {
+  margin-top: 8px;
 }
 
 .al-swap-toggle-label {
