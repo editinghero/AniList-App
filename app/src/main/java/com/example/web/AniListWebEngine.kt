@@ -12,6 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -332,6 +333,14 @@ class AniListWebEngine(
                     }
                 }
             }
+
+            override fun onRenderProcessGone(
+                view: WebView?,
+                detail: RenderProcessGoneDetail?,
+            ): Boolean {
+                mainHandler.post { onMainFrameError(view?.url) }
+                return true
+            }
         }
 
         webView.webChromeClient = object : WebChromeClient() {
@@ -386,7 +395,9 @@ class AniListWebEngine(
                                 LinkAction.Ignore -> Unit
                             }
                         }
-                        popupView?.destroy()
+                        popupView?.let { pv ->
+                            mainHandler.post { runCatching { pv.destroy() } }
+                        }
                         return true
                     }
 
@@ -398,8 +409,14 @@ class AniListWebEngine(
                                 is LinkAction.SystemIntent -> onOpenSystemIntent(action.url)
                                 LinkAction.Ignore -> Unit
                             }
-                            popupView?.stopLoading()
-                            popupView?.destroy()
+                            popupView?.let { pv ->
+                                mainHandler.post {
+                                    runCatching {
+                                        pv.stopLoading()
+                                        pv.destroy()
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -565,18 +582,30 @@ class AniListWebEngine(
             onExitApp()
             return
         }
-        webView.evaluateJavascript(
-            "(function(){ return typeof window.__alHandleBack === 'function' ? window.__alHandleBack() : 'NO_OVERLAY'; })();",
-        ) { rawResult ->
-            val result = rawResult?.trim('"') ?: "NO_OVERLAY"
-            if (result == "DISMISSED_OVERLAY") {
-                return@evaluateJavascript
+        val dispatched = runCatching {
+            webView.evaluateJavascript(
+                "(function(){ return typeof window.__alHandleBack === 'function' ? window.__alHandleBack() : 'NO_OVERLAY'; })();",
+            ) { rawResult ->
+                val result = rawResult?.trim('"') ?: "NO_OVERLAY"
+                if (result == "DISMISSED_OVERLAY") {
+                    return@evaluateJavascript
+                }
+                val wentBack = runCatching {
+                    if (webView.canGoBack()) {
+                        onTopBarScrollChanged(true)
+                        webView.goBack()
+                        true
+                    } else {
+                        false
+                    }
+                }.getOrDefault(false)
+                if (!wentBack) {
+                    onExitApp()
+                }
             }
-            if (webView.canGoBack()) {
-                webView.goBack()
-            } else {
-                onExitApp()
-            }
+        }.isSuccess
+        if (!dispatched) {
+            onExitApp()
         }
     }
 

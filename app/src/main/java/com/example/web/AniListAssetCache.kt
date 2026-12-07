@@ -5,7 +5,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import java.io.ByteArrayInputStream
 import java.io.File
-import java.io.FileInputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
@@ -41,7 +40,7 @@ class AniListAssetCache(private val context: Context) {
         }
     }
 
-    fun intercept(request: WebResourceRequest?): WebResourceResponse? {
+    fun intercept(request: WebResourceRequest?): WebResourceResponse? = runCatching {
         if (request == null) return null
         if (!request.method.equals("GET", ignoreCase = true)) return null
         val uri = request.url ?: return null
@@ -67,8 +66,8 @@ class AniListAssetCache(private val context: Context) {
 
         if (!isOnline) return null
 
-        return fetchAndCache(fullUrl, dataFile, metaFile, rule, origin, request.requestHeaders)
-    }
+        fetchAndCache(fullUrl, dataFile, metaFile, rule, origin, request.requestHeaders)
+    }.getOrNull()
 
     private fun matchCacheableRule(host: String, path: String): HeaderRule? {
         val allowedHost = host == "anilist.co" ||
@@ -102,6 +101,8 @@ class AniListAssetCache(private val context: Context) {
             val encoding = lines[1].ifBlank { null }
             val expiresAt = lines[2].toLongOrNull() ?: 0L
             if (isOnline && expiresAt in 1L until now) return null
+            val bytes = dataFile.readBytes()
+            if (bytes.isEmpty()) return null
             dataFile.setLastModified(now)
             WebResourceResponse(
                 mime,
@@ -109,7 +110,7 @@ class AniListAssetCache(private val context: Context) {
                 200,
                 "OK",
                 buildHeaders(rule, origin),
-                FileInputStream(dataFile),
+                ByteArrayInputStream(bytes),
             )
         }.getOrNull()
     }
@@ -182,10 +183,10 @@ class AniListAssetCache(private val context: Context) {
 
     private fun writeAtomically(target: File, bytes: ByteArray) {
         runCatching {
-            val tmp = File(target.parentFile, "${target.name}.tmp")
+            val unique = "${Thread.currentThread().id}_${System.nanoTime()}"
+            val tmp = File(target.parentFile, "${target.name}.$unique.tmp")
             tmp.writeBytes(bytes)
             if (!tmp.renameTo(target)) {
-                target.writeBytes(bytes)
                 tmp.delete()
             }
         }

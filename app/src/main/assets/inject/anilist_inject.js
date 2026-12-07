@@ -39,6 +39,7 @@
   var activeCustomTheme = window.__alActiveCustomTheme || 'none';
   var swapForumNotif = !!window.__alSwapForumNotif;
   var autoHideNavbar = !!window.__alAutoHideNavbar;
+  var lastShowTopSpace = true;
 
   function readCollapsedPref(key, defaultCollapsed) {
     try {
@@ -223,6 +224,7 @@
       hideTimer = null;
     }
     lastTopBarScrollVisible = true;
+    syncBlurVisibilityImmediate(true);
     var bridge = getBridge();
     if (bridge && typeof bridge.haptic === 'function') {
       try { bridge.haptic('confirm'); } catch (_) {}
@@ -516,6 +518,29 @@
     document.body.classList.toggle('al-top-bar-space', !!hasTopSpace && !isHeroPage && !isLanding);
   }
 
+  function syncBlurVisibilityImmediate(scrollVisible) {
+    try {
+      var showTop = !!lastShowTopSpace && !!scrollVisible;
+      var showBottom = !autoHideNavbar || !!scrollVisible;
+      var topVeil = document.getElementById('al-top-blur-veil');
+      if (topVeil) {
+        topVeil.classList.toggle('al-veil-compact', !showTop);
+      }
+      var topPill = document.getElementById('al-top-pill-blur');
+      if (topPill) {
+        topPill.classList.toggle('al-pill-hidden', !showTop);
+      }
+      var bottomVeil = document.getElementById('al-bottom-blur-veil');
+      if (bottomVeil) {
+        bottomVeil.classList.toggle('al-veil-compact', !showBottom);
+      }
+      var bottomPill = document.getElementById('al-bottom-pill-blur');
+      if (bottomPill) {
+        bottomPill.classList.toggle('al-pill-hidden', !showBottom);
+      }
+    } catch (_) {}
+  }
+
   window.__alUpdateInsets = function (statusDp, topBarDp, bottomBarDp, topBarVisible, hasTopSpace, isLanding, bottomBarVisible, navDp) {
     try {
       var root = document.documentElement;
@@ -525,6 +550,7 @@
       if (typeof navDp === 'number') {
         root.style.setProperty('--al-nav-inset', navDp + 'px');
       }
+      lastShowTopSpace = !!hasTopSpace;
       var showBottom = typeof bottomBarVisible === 'boolean' ? bottomBarVisible : true;
       ensureBlurElements();
       updateBodyLayoutClasses(hasTopSpace, isLanding);
@@ -813,33 +839,57 @@
     }
   }
 
-  function hasOpenOverlay() {
+  function isElementTrulyVisible(el) {
+    if (!el || el.nodeType !== 1 || !document.documentElement.contains(el)) return false;
+    var cur = el;
+    while (cur && cur.nodeType === 1) {
+      var st = window.getComputedStyle(cur);
+      if (
+        st.display === 'none' ||
+        st.visibility === 'hidden' ||
+        st.visibility === 'collapse' ||
+        parseFloat(st.opacity || '1') <= 0.05
+      ) {
+        return false;
+      }
+      cur = cur.parentElement;
+    }
+    var selfStyle = window.getComputedStyle(el);
+    if (selfStyle.pointerEvents === 'none') return false;
+    var rects = el.getClientRects();
+    if (!rects || rects.length === 0) return false;
+    var rect = el.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return false;
+    return rect.bottom > 0 && rect.top < (window.innerHeight || 2000);
+  }
+
+  function findVisibleOverlay() {
     try {
       var selectors = [
         '.el-dialog__wrapper',
-        '.v-modal',
-        '.list-editor-wrap',
+        '.el-message-box__wrapper',
         '.quick-search',
-        '[role="dialog"]',
-        '[aria-modal="true"]'
+        '.list-editor-wrap',
+        '.v-modal'
       ];
       for (var i = 0; i < selectors.length; i++) {
         var nodes = document.querySelectorAll(selectors[i]);
         for (var j = 0; j < nodes.length; j++) {
           var el = nodes[j];
-          var style = window.getComputedStyle(el);
-          if (
-            style.display !== 'none' &&
-            style.visibility !== 'hidden' &&
-            style.pointerEvents !== 'none' &&
-            parseFloat(style.opacity || '1') > 0.05
-          ) {
-            return true;
+          if (!isElementTrulyVisible(el)) continue;
+          if (selectors[i] === '.el-dialog__wrapper') {
+            var innerDialog = el.querySelector('.el-dialog');
+            if (innerDialog && !isElementTrulyVisible(innerDialog)) continue;
           }
+          return el;
         }
       }
     } catch (_) {}
-    return false;
+    return null;
+  }
+
+  function hasOpenOverlay() {
+    return !!findVisibleOverlay();
   }
 
   var lastCanPull = null;
@@ -848,10 +898,22 @@
   var upScrollAccum = 0;
   var hideTimer = null;
   var lastTopBarScrollVisible = true;
+  var lastDismissedOverlayEl = null;
+  var lastDismissedOverlayAt = 0;
 
-  function setTopBarScrollVisible(visible) {
-    if (visible === lastTopBarScrollVisible) return;
+  function getVerticalScrollTop() {
+    return Math.max(
+      window.scrollY || 0,
+      document.scrollingElement ? document.scrollingElement.scrollTop : 0,
+      document.documentElement ? document.documentElement.scrollTop : 0,
+      document.body ? document.body.scrollTop : 0
+    );
+  }
+
+  function setTopBarScrollVisible(visible, force) {
+    if (!force && visible === lastTopBarScrollVisible) return;
     lastTopBarScrollVisible = visible;
+    syncBlurVisibilityImmediate(visible);
     var bridge = getBridge();
     if (bridge && typeof bridge.onTopBarScrollChanged === 'function') {
       bridge.onTopBarScrollChanged(visible);
@@ -859,23 +921,19 @@
   }
 
   function resetScrollBarState() {
-    lastScrollY = 0;
+    lastScrollY = getVerticalScrollTop();
     downScrollAccum = 0;
     upScrollAccum = 0;
     if (hideTimer) {
       clearTimeout(hideTimer);
       hideTimer = null;
     }
-    setTopBarScrollVisible(true);
+    setTopBarScrollVisible(true, true);
   }
 
   function handleScrollAndPull() {
     var bridge = getBridge();
-    var scrollTop = Math.max(
-      window.scrollY || 0,
-      document.documentElement ? document.documentElement.scrollTop : 0,
-      document.body ? document.body.scrollTop : 0
-    );
+    var scrollTop = getVerticalScrollTop();
 
     var overlayOpen = hasOpenOverlay();
     if (bridge && typeof bridge.onPullToRefreshGateChanged === 'function') {
@@ -886,31 +944,28 @@
       }
     }
 
-    if (overlayOpen) {
-      lastScrollY = scrollTop;
-      return;
-    }
-
     var delta = scrollTop - lastScrollY;
-    if (scrollTop <= 36) {
+    if (scrollTop <= 48) {
       downScrollAccum = 0;
       upScrollAccum = 0;
       if (hideTimer) {
         clearTimeout(hideTimer);
         hideTimer = null;
       }
-      setTopBarScrollVisible(true);
+      setTopBarScrollVisible(true, false);
     } else if (delta > 0) {
       upScrollAccum = 0;
-      downScrollAccum += delta;
-      if (downScrollAccum > 140 && scrollTop > 180 && lastTopBarScrollVisible && !hideTimer) {
-        hideTimer = setTimeout(function () {
-          hideTimer = null;
-          var currentY = Math.max(window.scrollY || 0, document.documentElement ? document.documentElement.scrollTop : 0);
-          if (currentY > 150 && downScrollAccum > 120) {
-            setTopBarScrollVisible(false);
-          }
-        }, 220);
+      if (!overlayOpen) {
+        downScrollAccum += delta;
+        if (downScrollAccum > 140 && scrollTop > 180 && lastTopBarScrollVisible && !hideTimer) {
+          hideTimer = setTimeout(function () {
+            hideTimer = null;
+            var currentY = getVerticalScrollTop();
+            if (currentY > 150 && downScrollAccum > 120 && !hasOpenOverlay()) {
+              setTopBarScrollVisible(false, false);
+            }
+          }, 220);
+        }
       }
     } else if (delta < 0) {
       downScrollAccum = 0;
@@ -919,17 +974,26 @@
         hideTimer = null;
       }
       upScrollAccum += Math.abs(delta);
-      if (upScrollAccum > 26 && !lastTopBarScrollVisible) {
-        setTopBarScrollVisible(true);
+      if (upScrollAccum > 16) {
+        setTopBarScrollVisible(true, !lastTopBarScrollVisible);
       }
     }
     lastScrollY = scrollTop;
   }
 
   window.__alHandleBack = function () {
-    if (!hasOpenOverlay()) {
+    var activeOverlay = findVisibleOverlay();
+    if (!activeOverlay) {
+      lastDismissedOverlayEl = null;
       return 'NO_OVERLAY';
     }
+    var now = Date.now();
+    if (activeOverlay === lastDismissedOverlayEl && now - lastDismissedOverlayAt < 1500) {
+      lastDismissedOverlayEl = null;
+      return 'NO_OVERLAY';
+    }
+    lastDismissedOverlayEl = activeOverlay;
+    lastDismissedOverlayAt = now;
     try {
       var escEvent = new KeyboardEvent('keydown', {
         key: 'Escape',
@@ -943,18 +1007,25 @@
       window.dispatchEvent(escEvent);
 
       setTimeout(function () {
-        if (!hasOpenOverlay()) {
+        var stillOpen = findVisibleOverlay();
+        if (!stillOpen) {
+          lastDismissedOverlayEl = null;
           handleScrollAndPull();
           return;
         }
-        var closeBtn = document.querySelector(
-          '.el-dialog__headerbtn, .close-btn, [role="dialog"] button[aria-label*="Close" i]'
+        var closeBtns = document.querySelectorAll(
+          '.el-dialog__headerbtn, .el-message-box__headerbtn, .close-btn, [role="dialog"] button[aria-label*="Close" i]'
         );
-        if (closeBtn) {
-          closeBtn.click();
-        } else {
-          var backdrop = document.querySelector('.v-modal, .el-dialog__wrapper');
-          if (backdrop) backdrop.click();
+        var clicked = false;
+        for (var i = 0; i < closeBtns.length; i++) {
+          if (isElementTrulyVisible(closeBtns[i])) {
+            closeBtns[i].click();
+            clicked = true;
+            break;
+          }
+        }
+        if (!clicked && isElementTrulyVisible(stillOpen)) {
+          stillOpen.click();
         }
         setTimeout(handleScrollAndPull, 120);
       }, 60);
@@ -1205,21 +1276,54 @@
     }
   }, { capture: true, passive: true });
 
+  var lastTouchY = 0;
+  var touchUpDragAccum = 0;
+  var touchDownDragAccum = 0;
+
   window.addEventListener('scroll', handleScrollAndPull, { passive: true });
+  document.addEventListener('scroll', function (e) {
+    if (e.target === document || e.target === document.documentElement || e.target === document.body) {
+      handleScrollAndPull();
+    }
+  }, { capture: true, passive: true });
   window.addEventListener('touchstart', function (e) {
     handleScrollAndPull();
     if (e.touches && e.touches.length === 1) {
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
+      lastTouchY = touchStartY;
+      touchUpDragAccum = 0;
+      touchDownDragAccum = 0;
       touchMoved = false;
     }
   }, { passive: true });
   window.addEventListener('touchmove', function (e) {
-    if (touchMoved || !e.touches || e.touches.length !== 1) return;
-    var dx = Math.abs(e.touches[0].clientX - touchStartX);
-    var dy = Math.abs(e.touches[0].clientY - touchStartY);
-    if (dx > 20 || dy > 20) {
+    if (!e.touches || e.touches.length !== 1) return;
+    var cx = e.touches[0].clientX;
+    var cy = e.touches[0].clientY;
+    var dxTotal = Math.abs(cx - touchStartX);
+    var dyTotal = Math.abs(cy - touchStartY);
+    if (!touchMoved && (dxTotal > 20 || dyTotal > 20)) {
       touchMoved = true;
+    }
+    var stepY = cy - lastTouchY;
+    lastTouchY = cy;
+    if (dyTotal > dxTotal * 1.15) {
+      if (stepY > 0) {
+        touchDownDragAccum = 0;
+        touchUpDragAccum += stepY;
+        if (touchUpDragAccum > 24 && !hasOpenOverlay()) {
+          downScrollAccum = 0;
+          if (hideTimer) {
+            clearTimeout(hideTimer);
+            hideTimer = null;
+          }
+          setTopBarScrollVisible(true, !lastTopBarScrollVisible);
+        }
+      } else if (stepY < 0) {
+        touchUpDragAccum = 0;
+        touchDownDragAccum += Math.abs(stepY);
+      }
     }
   }, { passive: true });
   window.addEventListener('popstate', function () {

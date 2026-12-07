@@ -3,6 +3,7 @@ package com.example.ui
 import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -223,12 +224,12 @@ fun AniListShellScreen(
 
         AnimatedVisibility(
             visible = showTopPillNow,
-            enter = fadeIn(animationSpec = tween(200)) + slideInVertically(
-                animationSpec = tween(240),
+            enter = fadeIn(animationSpec = tween(180)) + slideInVertically(
+                animationSpec = tween(220),
                 initialOffsetY = { -it },
             ),
-            exit = fadeOut(animationSpec = tween(180)) + slideOutVertically(
-                animationSpec = tween(220),
+            exit = fadeOut(animationSpec = tween(150)) + slideOutVertically(
+                animationSpec = tween(200),
                 targetOffsetY = { -it },
             ),
             modifier = Modifier
@@ -236,6 +237,8 @@ fun AniListShellScreen(
                 .statusBarsPadding()
                 .padding(top = 6.dp),
         ) {
+            val topSettled = transition.currentState == EnterExitState.Visible &&
+                transition.targetState == EnterExitState.Visible
             FloatingAniListTopBar(
                 isDark = uiState.syncedTheme.isDark,
                 accentColor = accentColor,
@@ -249,24 +252,30 @@ fun AniListShellScreen(
                 onProfileClick = onProfileClick,
                 onSettingsClick = onSettingsClick,
                 onSignInClick = onSignInClick,
-                onPillBoundsChanged = { rect -> topPillRect = rect },
+                onPillBoundsChanged = { rect ->
+                    if (topSettled) {
+                        topPillRect = rect
+                    }
+                },
             )
         }
 
         AnimatedVisibility(
             visible = showBottomPillNow,
-            enter = fadeIn(animationSpec = tween(200)) + slideInVertically(
-                animationSpec = tween(240),
+            enter = fadeIn(animationSpec = tween(180)) + slideInVertically(
+                animationSpec = tween(220),
                 initialOffsetY = { it },
             ),
-            exit = fadeOut(animationSpec = tween(180)) + slideOutVertically(
-                animationSpec = tween(220),
+            exit = fadeOut(animationSpec = tween(150)) + slideOutVertically(
+                animationSpec = tween(200),
                 targetOffsetY = { it },
             ),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding(),
         ) {
+            val bottomSettled = transition.currentState == EnterExitState.Visible &&
+                transition.targetState == EnterExitState.Visible
             FloatingAniListBottomBar(
                 isDark = uiState.syncedTheme.isDark,
                 accentColor = accentColor,
@@ -275,7 +284,11 @@ fun AniListShellScreen(
                 activeTab = uiState.activeTab,
                 unreadNotifications = uiState.unreadNotifications,
                 onSelectTab = onSelectTab,
-                onPillBoundsChanged = { rect -> bottomPillRect = rect },
+                onPillBoundsChanged = { rect ->
+                    if (bottomSettled) {
+                        bottomPillRect = rect
+                    }
+                },
             )
         }
 

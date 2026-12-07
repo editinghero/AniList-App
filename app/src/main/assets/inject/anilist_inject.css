@@ -70,7 +70,7 @@ body.al-landing-page .landing {
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-mask-image: linear-gradient(to bottom, black 0%, black 52%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 0%, black 52%, transparent 100%);
-  transition: height 220ms ease, opacity 220ms ease;
+  transition: height 180ms ease-out, opacity 180ms ease-out;
 }
 
 #al-top-blur-veil.al-veil-compact {
@@ -102,7 +102,7 @@ body.al-landing-page .landing {
   backdrop-filter: blur(18px) saturate(165%);
   -webkit-mask-image: linear-gradient(to top, black 0%, black 50%, transparent 100%);
   mask-image: linear-gradient(to top, black 0%, black 50%, transparent 100%);
-  transition: height 220ms ease, opacity 220ms ease;
+  transition: height 180ms ease-out, opacity 180ms ease-out;
 }
 
 #al-bottom-blur-veil.al-veil-compact {
@@ -126,17 +126,19 @@ body.al-landing-page .landing {
   backdrop-filter: blur(30px) saturate(185%);
   background: transparent;
   will-change: transform, opacity;
-  transition: opacity 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 #al-top-pill-blur.al-pill-hidden {
   opacity: 0;
-  transform: translateY(-20px);
+  transform: translateY(-100%);
+  transition: opacity 110ms ease-out, transform 180ms cubic-bezier(0.4, 0, 1, 1);
 }
 
 #al-bottom-pill-blur.al-pill-hidden {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(100%);
+  transition: opacity 110ms ease-out, transform 180ms cubic-bezier(0.4, 0, 1, 1);
 }
 
 ::-webkit-scrollbar {
