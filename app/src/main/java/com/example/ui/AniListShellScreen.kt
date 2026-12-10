@@ -110,7 +110,8 @@ fun AniListShellScreen(
     val accentColor = Color(uiState.syncedTheme.primaryArgb)
     val glassColor = Color(uiState.syncedTheme.glassArgb)
     val bgColor = if (isBooting) AniListBootBlack else Color(uiState.syncedTheme.backgroundArgb)
-    val showTopPillNow = !isBooting && uiState.isTopBarShown && uiState.pageState !is AniListPageState.Error
+    val topBarAllowedNow = !isBooting && uiState.showTopBar && uiState.pageState !is AniListPageState.Error
+    val showTopPillNow = topBarAllowedNow && uiState.isTopBarScrollVisible
     val showBottomPillNow = !isBooting && uiState.isBottomBarShown && uiState.pageState !is AniListPageState.Error
 
     val density = LocalDensity.current
@@ -138,7 +139,7 @@ fun AniListShellScreen(
         bottomBarTotalDp,
         showTopPillNow,
         showBottomPillNow,
-        uiState.showTopBar,
+        topBarAllowedNow,
         uiState.isLandingPage,
     ) {
         onInsetsChanged(
@@ -148,7 +149,7 @@ fun AniListShellScreen(
             bottomBarTotalDp,
             showTopPillNow,
             showBottomPillNow,
-            uiState.showTopBar,
+            topBarAllowedNow,
             uiState.isLandingPage,
         )
     }

@@ -264,14 +264,14 @@ class AniListWebViewModel(application: Application) : AndroidViewModel(applicati
         if (pending != null) {
             val elapsed = SystemClock.elapsedRealtime() - pendingNavAtMs
             val reachedTarget = path == pending || (pending.isNotEmpty() && path.startsWith("$pending/"))
-            if (reachedTarget || elapsed > 900L) {
+            val pendingIsHome = pending.isEmpty() || pending == "/home"
+            val pathIsHome = path.isEmpty() || path == "/home"
+            if (reachedTarget || elapsed > 2500L) {
                 pendingNavPath = null
-            } else {
-                val pendingIsHome = pending.isEmpty() || pending == "/home"
-                val pathIsHome = path.isEmpty() || path == "/home"
-                if (pendingIsHome != pathIsHome) {
-                    return
-                }
+            } else if (pendingIsHome != pathIsHome) {
+                return
+            } else if (path != cleanPath(_uiState.value.currentUrl)) {
+                pendingNavPath = null
             }
         }
         val resolvedTab = resolveTab(path)

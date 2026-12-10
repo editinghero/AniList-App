@@ -1,4 +1,12 @@
 (function () {
+  if (window.__alNativeInitialized) {
+    if (typeof window.__alRehydrate === 'function') {
+      window.__alRehydrate();
+    }
+    return;
+  }
+  window.__alNativeInitialized = true;
+
   function getBridge() {
     return window.AniListBridge || null;
   }
@@ -11,7 +19,11 @@
     { id: 'noir', label: 'Noir', mode: 'dark', bg: '#0D0D0D', accent: '#FF507C', border: 'rgba(255,80,124,0.34)', ring: 'rgba(255,80,124,0.34)' },
     { id: 'velvet', label: 'Velvet', mode: 'dark', bg: '#212121', accent: '#FFC17B', border: 'rgba(255,193,123,0.32)', ring: 'rgba(255,193,123,0.34)' },
     { id: 'umi', label: 'Ume', mode: 'dark', bg: '#191213', accent: '#D66879', border: 'rgba(214,104,121,0.34)', ring: 'rgba(214,104,121,0.34)' },
-    { id: 'cybermatcha', label: 'Cyber', mode: 'dark', bg: '#0B0E0C', accent: '#3DE689', border: 'rgba(61,230,137,0.34)', ring: 'rgba(61,230,137,0.34)' }
+    { id: 'cybermatcha', label: 'Cyber', mode: 'dark', bg: '#0B0E0C', accent: '#3DE689', border: 'rgba(61,230,137,0.34)', ring: 'rgba(61,230,137,0.34)' },
+    { id: 'mono', label: 'Mono', mode: 'dark', bg: '#101010', accent: '#EEEEEE', border: 'rgba(238,238,238,0.32)', ring: 'rgba(238,238,238,0.34)' },
+    { id: 'kintsugi', label: 'Kintsugi', mode: 'dark', bg: '#141414', accent: '#DFC69B', border: 'rgba(223,198,155,0.34)', ring: 'rgba(223,198,155,0.34)' },
+    { id: 'glacier', label: 'Glacier', mode: 'dark', bg: '#0F141B', accent: '#7DD3E8', border: 'rgba(125,211,232,0.34)', ring: 'rgba(125,211,232,0.34)' },
+    { id: 'crimson', label: 'Crimson', mode: 'dark', bg: '#120D0F', accent: '#F05454', border: 'rgba(240,84,84,0.34)', ring: 'rgba(240,84,84,0.34)' }
   ];
 
   var LIGHT_PRESETS = [
@@ -42,9 +54,20 @@
   var lastShowTopSpace = false;
   var lastIsLandingState = false;
   var pendingNonHomeUntil = 0;
+  var nativeTopAllowed = false;
+  var nativeBottomAllowed = true;
+  var lastTopRect = { left: 0, top: 0, width: 0, height: 0 };
+  var lastBottomRect = { left: 0, top: 0, width: 0, height: 0 };
+  var topDisableTimer = null;
+  var bottomDisableTimer = null;
 
   function isHomeRoutePath(rawPath) {
-    var p = (typeof rawPath === 'string' ? rawPath : (window.location.pathname || '/')).toLowerCase().replace(/\/+$/, '');
+    var src = typeof rawPath === 'string' ? rawPath : (window.location.pathname || '/');
+    var qIdx = src.indexOf('?');
+    if (qIdx !== -1) src = src.substring(0, qIdx);
+    var hIdx = src.indexOf('#');
+    if (hIdx !== -1) src = src.substring(0, hIdx);
+    var p = src.toLowerCase().replace(/\/+$/, '');
     return p === '' || p === '/home';
   }
 
@@ -91,6 +114,11 @@
       if (!document.getElementById(ids[i])) {
         var el = document.createElement('div');
         el.id = ids[i];
+        if (ids[i] === 'al-top-pill-blur' || ids[i] === 'al-bottom-pill-blur') {
+          el.className = 'al-pill-hidden al-pill-disabled';
+        } else if (ids[i] === 'al-top-blur-veil') {
+          el.className = 'al-veil-compact';
+        }
         document.body.appendChild(el);
       }
     }
@@ -135,7 +163,7 @@
   }
 
   function applyCustomThemeDom(themeId) {
-    var normalized = themeId === 'budou' ? 'catppuccin' : (themeId || 'none');
+    var normalized = themeId === 'budou' ? 'catppuccin' : (themeId === 'midnight' ? 'kintsugi' : (themeId || 'none'));
     activeCustomTheme = normalized;
     window.__alActiveCustomTheme = activeCustomTheme;
     var root = document.documentElement;
@@ -530,27 +558,80 @@
     document.body.classList.toggle('al-top-bar-space', !!hasTopSpace && !isHeroPage && !isLanding);
   }
 
+  function setPillBlurVisibility(which, visible, immediateDisable) {
+    var isTop = which === 'top';
+    var el = document.getElementById(isTop ? 'al-top-pill-blur' : 'al-bottom-pill-blur');
+    if (!el) return;
+    var rect = isTop ? lastTopRect : lastBottomRect;
+
+    if (isTop && topDisableTimer) {
+      clearTimeout(topDisableTimer);
+      topDisableTimer = null;
+    } else if (!isTop && bottomDisableTimer) {
+      clearTimeout(bottomDisableTimer);
+      bottomDisableTimer = null;
+    }
+
+    if (visible && rect.width > 0 && rect.height > 0) {
+      var l = rect.left + 'px';
+      var t = rect.top + 'px';
+      var w = rect.width + 'px';
+      var h = rect.height + 'px';
+      if (el.style.left !== l) el.style.left = l;
+      if (el.style.top !== t) el.style.top = t;
+      if (el.style.width !== w) el.style.width = w;
+      if (el.style.height !== h) el.style.height = h;
+      if (el.classList.contains('al-pill-disabled')) {
+        el.classList.add('al-pill-hidden');
+        el.classList.remove('al-pill-disabled');
+        void el.offsetWidth;
+      }
+      el.classList.remove('al-pill-hidden');
+      return;
+    }
+
+    if (immediateDisable || rect.width <= 0 || rect.height <= 0) {
+      el.classList.add('al-pill-hidden');
+      el.classList.add('al-pill-disabled');
+      el.style.width = '0px';
+      el.style.height = '0px';
+      return;
+    }
+
+    el.classList.add('al-pill-hidden');
+    var timer = setTimeout(function () {
+      if (isTop) {
+        topDisableTimer = null;
+      } else {
+        bottomDisableTimer = null;
+      }
+      if (el.classList.contains('al-pill-hidden')) {
+        el.classList.add('al-pill-disabled');
+      }
+    }, 200);
+    if (isTop) {
+      topDisableTimer = timer;
+    } else {
+      bottomDisableTimer = timer;
+    }
+  }
+
   function syncBlurVisibilityImmediate(scrollVisible) {
     try {
       var onHome = isTopBarAllowedNow();
-      var showTop = onHome && !!lastShowTopSpace && !!scrollVisible;
-      var showBottom = !autoHideNavbar || !!scrollVisible;
+      var topAllowed = onHome && nativeTopAllowed;
+      var showTop = topAllowed && !!lastShowTopSpace && !!scrollVisible;
+      var showBottom = nativeBottomAllowed && (!autoHideNavbar || !!scrollVisible);
       var topVeil = document.getElementById('al-top-blur-veil');
       if (topVeil) {
         topVeil.classList.toggle('al-veil-compact', !showTop);
       }
-      var topPill = document.getElementById('al-top-pill-blur');
-      if (topPill) {
-        topPill.classList.toggle('al-pill-hidden', !showTop);
-      }
+      setPillBlurVisibility('top', showTop, !topAllowed);
       var bottomVeil = document.getElementById('al-bottom-blur-veil');
       if (bottomVeil) {
         bottomVeil.classList.toggle('al-veil-compact', !showBottom);
       }
-      var bottomPill = document.getElementById('al-bottom-pill-blur');
-      if (bottomPill) {
-        bottomPill.classList.toggle('al-pill-hidden', !showBottom);
-      }
+      setPillBlurVisibility('bottom', showBottom, !nativeBottomAllowed);
     } catch (_) {}
   }
 
@@ -564,59 +645,53 @@
         root.style.setProperty('--al-nav-inset', navDp + 'px');
       }
       var onHome = isTopBarAllowedNow();
-      var effectiveHasTop = !!hasTopSpace && onHome;
-      var effectiveTopVisible = !!topBarVisible && onHome;
+      nativeTopAllowed = !!hasTopSpace;
+      var effectiveHasTop = nativeTopAllowed && onHome;
+      var effectiveTopVisible = !!topBarVisible && effectiveHasTop;
       lastShowTopSpace = effectiveHasTop;
       lastIsLandingState = !!isLanding;
       var showBottom = typeof bottomBarVisible === 'boolean' ? bottomBarVisible : true;
+      nativeBottomAllowed = showBottom || autoHideNavbar;
       ensureBlurElements();
       updateBodyLayoutClasses(effectiveHasTop, isLanding);
       var topVeil = document.getElementById('al-top-blur-veil');
       if (topVeil) {
-        if (effectiveTopVisible) {
-          topVeil.classList.remove('al-veil-compact');
-        } else {
-          topVeil.classList.add('al-veil-compact');
-        }
+        topVeil.classList.toggle('al-veil-compact', !effectiveTopVisible);
       }
       var bottomVeil = document.getElementById('al-bottom-blur-veil');
       if (bottomVeil) {
-        if (showBottom) {
-          bottomVeil.classList.remove('al-veil-compact');
-        } else {
-          bottomVeil.classList.add('al-veil-compact');
-        }
+        bottomVeil.classList.toggle('al-veil-compact', !showBottom);
       }
-      var topPill = document.getElementById('al-top-pill-blur');
-      if (topPill) {
-        topPill.classList.toggle('al-pill-hidden', !effectiveTopVisible);
-      }
-      var bottomPill = document.getElementById('al-bottom-pill-blur');
-      if (bottomPill) {
-        bottomPill.classList.toggle('al-pill-hidden', !showBottom);
-      }
+      setPillBlurVisibility('top', effectiveTopVisible, !effectiveHasTop);
+      setPillBlurVisibility('bottom', showBottom, !nativeBottomAllowed);
     } catch (_) {}
   };
 
   window.__alUpdatePillRect = function (which, leftDp, topDp, widthDp, heightDp, visible) {
     try {
       ensureBlurElements();
-      var el = document.getElementById(which === 'top' ? 'al-top-pill-blur' : 'al-bottom-pill-blur');
-      if (!el) return;
-      var effectiveVisible = which === 'top' ? (!!visible && isTopBarAllowedNow()) : !!visible;
-      if (effectiveVisible && widthDp > 0 && heightDp > 0) {
-        el.style.left = leftDp + 'px';
-        el.style.top = topDp + 'px';
-        el.style.width = widthDp + 'px';
-        el.style.height = heightDp + 'px';
+      var isTop = which === 'top';
+      if (widthDp > 0 && heightDp > 0) {
+        var targetRect = isTop ? lastTopRect : lastBottomRect;
+        targetRect.left = leftDp;
+        targetRect.top = topDp;
+        targetRect.width = widthDp;
+        targetRect.height = heightDp;
       }
-      el.classList.toggle('al-pill-hidden', !effectiveVisible);
+      if (isTop) {
+        var topAllowed = isTopBarAllowedNow() && nativeTopAllowed;
+        var effectiveVisible = !!visible && topAllowed;
+        setPillBlurVisibility('top', effectiveVisible, !topAllowed);
+      } else {
+        setPillBlurVisibility('bottom', !!visible, !nativeBottomAllowed);
+      }
     } catch (_) {}
   };
 
   window.__alNavigate = function (path) {
     var targetIsHome = isHomeRoutePath(path);
-    pendingNonHomeUntil = targetIsHome ? 0 : (Date.now() + 900);
+    pendingNonHomeUntil = targetIsHome ? 0 : (Date.now() + 2500);
+    nativeTopAllowed = targetIsHome;
     lastShowTopSpace = targetIsHome;
     if (!targetIsHome) {
       updateBodyLayoutClasses(false, false);
@@ -656,19 +731,21 @@
     }
   };
 
-  if (window.__alNativeInitialized) {
+  window.__alRehydrate = function () {
+    activeCustomTheme = window.__alActiveCustomTheme || activeCustomTheme || 'none';
+    if (typeof window.__alSwapForumNotif === 'boolean') swapForumNotif = window.__alSwapForumNotif;
+    if (typeof window.__alAutoHideNavbar === 'boolean') autoHideNavbar = window.__alAutoHideNavbar;
     applyCustomThemeDom(activeCustomTheme);
     syncSwapTogglesDom(swapForumNotif);
     syncAutoHideTogglesDom(autoHideNavbar);
     ensureBlurElements();
+    ensureBodyObserver();
     ensureCustomThemeColumns();
     recolorSpaLoadingBars();
     if (typeof window.__alSyncAll === 'function') {
       window.__alSyncAll();
     }
-    return;
-  }
-  window.__alNativeInitialized = true;
+  };
 
   var canvas = null;
   var ctx = null;
@@ -1119,13 +1196,14 @@
       if (!isHomeRoutePath()) {
         pendingNonHomeUntil = 0;
       }
-      var onHome = isTopBarAllowedNow();
-      lastShowTopSpace = onHome;
+      var topAllowed = isTopBarAllowedNow() && nativeTopAllowed;
+      lastShowTopSpace = topAllowed;
       applyCustomThemeDom(activeCustomTheme);
       syncSwapTogglesDom(swapForumNotif);
       syncAutoHideTogglesDom(autoHideNavbar);
       ensureBlurElements();
-      updateBodyLayoutClasses(onHome, lastIsLandingState);
+      ensureBodyObserver();
+      updateBodyLayoutClasses(topAllowed, lastIsLandingState);
       syncBlurVisibilityImmediate(lastTopBarScrollVisible);
       ensureCustomThemeColumns();
       recolorSpaLoadingBars();
@@ -1364,14 +1442,23 @@
   }, { passive: true });
 
   var bodyObserver = new MutationObserver(scheduleSync);
-  if (document.body) {
-    bodyObserver.observe(document.body, {
-      attributes: true,
-      attributeFilter: ['class', 'style'],
-      childList: true,
-      subtree: true
-    });
+  var observedBody = null;
+  function ensureBodyObserver() {
+    if (document.body && observedBody !== document.body) {
+      observedBody = document.body;
+      bodyObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style'],
+        childList: true,
+        subtree: true
+      });
+    }
   }
+  ensureBodyObserver();
+  document.addEventListener('DOMContentLoaded', function () {
+    ensureBodyObserver();
+    scheduleSync();
+  }, { passive: true });
 
   ensurePreconnectHints();
   applyCustomThemeDom(activeCustomTheme);

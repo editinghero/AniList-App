@@ -298,10 +298,10 @@ class AniListWebEngine(
 
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 super.onPageStarted(view, url, favicon)
+                onPageStarted(url)
                 if (view != null && isAniListPage(url)) {
                     injectAssets(view)
                 }
-                onPageStarted(url)
             }
 
             override fun onPageCommitVisible(view: WebView?, url: String?) {
@@ -450,6 +450,14 @@ class AniListWebEngine(
         return LinkPolicy.isAniListHost(host)
     }
 
+    private fun isHomeUrl(url: String?): Boolean {
+        if (url.isNullOrBlank()) return false
+        val path = runCatching { Uri.parse(url).path?.lowercase().orEmpty() }
+            .getOrDefault("")
+            .trimEnd('/')
+        return path.isEmpty() || path == "/home"
+    }
+
     fun injectAssets(webView: WebView) {
         if (injectedCss.isNotBlank()) {
             val quotedCss = JSONObject.quote(injectedCss)
@@ -474,8 +482,9 @@ class AniListWebEngine(
         applyCustomTheme(webView, lastCustomThemeId)
         applySwapForumNotification(webView, lastSwapForumNotification)
         applyAutoHideNavbar(webView, lastAutoHideNavbar)
-        applyWebInsets(webView)
-        applyPillRect(webView, "top", lastTopPillRect)
+        val allowTopForCurrentUrl = isHomeUrl(webView.url)
+        applyWebInsets(webView, allowTopOverride = allowTopForCurrentUrl)
+        applyPillRect(webView, "top", lastTopPillRect, allowTopOverride = allowTopForCurrentUrl)
         applyPillRect(webView, "bottom", lastBottomPillRect)
     }
 
@@ -545,14 +554,21 @@ class AniListWebEngine(
         }
     }
 
-    private fun applyWebInsets(webView: WebView) {
-        val script = "if(typeof window.__alUpdateInsets==='function'){window.__alUpdateInsets($lastStatusDp,$lastTopBarDp,$lastBottomBarDp,$lastTopBarVisible,$lastHasTopSpace,$lastIsLanding,$lastBottomBarVisible,$lastNavDp);}"
+    private fun applyWebInsets(webView: WebView, allowTopOverride: Boolean = true) {
+        val effectiveTopVisible = lastTopBarVisible && allowTopOverride
+        val effectiveHasTopSpace = lastHasTopSpace && allowTopOverride
+        val script = "if(typeof window.__alUpdateInsets==='function'){window.__alUpdateInsets($lastStatusDp,$lastTopBarDp,$lastBottomBarDp,$effectiveTopVisible,$effectiveHasTopSpace,$lastIsLanding,$lastBottomBarVisible,$lastNavDp);}"
         webView.evaluateJavascript(script, null)
     }
 
-    private fun applyPillRect(webView: WebView, which: String, rect: BlurPillRect) {
+    private fun applyPillRect(webView: WebView, which: String, rect: BlurPillRect, allowTopOverride: Boolean = true) {
         val safeWhich = JSONObject.quote(which)
-        val script = "if(typeof window.__alUpdatePillRect==='function'){window.__alUpdatePillRect($safeWhich,${rect.leftDp},${rect.topDp},${rect.widthDp},${rect.heightDp},${rect.visible});}"
+        val effectiveVisible = if (which == "top") {
+            rect.visible && allowTopOverride
+        } else {
+            rect.visible
+        }
+        val script = "if(typeof window.__alUpdatePillRect==='function'){window.__alUpdatePillRect($safeWhich,${rect.leftDp},${rect.topDp},${rect.widthDp},${rect.heightDp},$effectiveVisible);}"
         webView.evaluateJavascript(script, null)
     }
 

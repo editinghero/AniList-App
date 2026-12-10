@@ -122,23 +122,34 @@ body.al-landing-page .landing {
   pointer-events: none;
   z-index: 9998;
   border-radius: 9999px;
-  -webkit-backdrop-filter: blur(30px) saturate(185%);
-  backdrop-filter: blur(30px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  backdrop-filter: blur(28px) saturate(165%);
   background: transparent;
-  will-change: transform, opacity;
   transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 #al-top-pill-blur.al-pill-hidden {
   opacity: 0;
-  transform: translateY(-100%);
-  transition: opacity 110ms ease-out, transform 180ms cubic-bezier(0.4, 0, 1, 1);
+  visibility: hidden;
+  transform: translateY(-180%);
+  transition: opacity 110ms ease-out, transform 180ms cubic-bezier(0.4, 0, 1, 1), visibility 0ms linear 180ms;
 }
 
 #al-bottom-pill-blur.al-pill-hidden {
   opacity: 0;
-  transform: translateY(100%);
-  transition: opacity 110ms ease-out, transform 180ms cubic-bezier(0.4, 0, 1, 1);
+  visibility: hidden;
+  transform: translateY(180%);
+  transition: opacity 110ms ease-out, transform 180ms cubic-bezier(0.4, 0, 1, 1), visibility 0ms linear 180ms;
+}
+
+#al-top-pill-blur.al-pill-disabled,
+#al-bottom-pill-blur.al-pill-disabled {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition: none !important;
 }
 
 ::-webkit-scrollbar {
@@ -357,6 +368,20 @@ body[data-al-theme] .el-date-table td.start-date span,
 body[data-al-theme] .el-date-table td.end-date span {
   background-color: rgb(var(--al-accent-rgb)) !important;
   color: #FFFFFF !important;
+}
+
+body[data-al-theme="mono"] .el-date-table td.current:not(.disabled) span,
+body[data-al-theme="mono"] .el-date-table td.start-date span,
+body[data-al-theme="mono"] .el-date-table td.end-date span,
+body[data-al-theme="kintsugi"] .el-date-table td.current:not(.disabled) span,
+body[data-al-theme="kintsugi"] .el-date-table td.start-date span,
+body[data-al-theme="kintsugi"] .el-date-table td.end-date span {
+  color: #101010 !important;
+}
+
+body[data-al-theme="mono"] .al-swap-switch.al-switch-on .al-swap-switch-thumb,
+body[data-al-theme="kintsugi"] .al-swap-switch.al-switch-on .al-swap-switch-thumb {
+  background: #141414 !important;
 }
 
 body[data-al-theme] .el-date-table td.today span {
@@ -650,6 +675,134 @@ html[data-al-theme="cybermatcha"], html[data-al-theme="cybermatcha"] body, body[
   --color-gray-700: 182, 204, 192 !important;
   --color-gray-800: 210, 228, 218 !important;
   --color-gray-900: 232, 243, 236 !important;
+}
+
+html[data-al-theme="mono"], html[data-al-theme="mono"] body, body[data-al-theme="mono"] {
+  --al-bg-hex: #101010;
+  --al-surface-hex: #1A1A1A;
+  --al-input-hex: #242424;
+  --al-footer-hex: #0A0A0A;
+  --al-border-color: rgba(255, 255, 255, 0.14);
+  --al-accent-rgb: 238, 238, 238;
+  --al-accent-dim-rgb: 189, 189, 189;
+  --al-veil-rgb: 16, 16, 16;
+  --color-background: 16, 16, 16 !important;
+  --color-foreground: 26, 26, 26 !important;
+  --color-foreground-grey: 36, 36, 36 !important;
+  --color-foreground-grey-dark: 46, 46, 46 !important;
+  --color-foreground-blue: 36, 36, 36 !important;
+  --color-foreground-blue-dark: 22, 22, 22 !important;
+  --color-background-blue-dark: 10, 10, 10 !important;
+  --color-overlay: 10, 10, 10 !important;
+  --color-shadow: 0, 0, 0 !important;
+  --color-shadow-dark: 0, 0, 0 !important;
+  --color-shadow-blue: 0, 0, 0 !important;
+  --color-text: 245, 245, 245 !important;
+  --color-text-light: 184, 184, 184 !important;
+  --color-text-lighter: 140, 140, 140 !important;
+  --color-blue: 238, 238, 238 !important;
+  --color-blue-dim: 189, 189, 189 !important;
+  --color-gray-400: 72, 72, 72 !important;
+  --color-gray-600: 140, 140, 140 !important;
+  --color-gray-700: 184, 184, 184 !important;
+  --color-gray-800: 218, 218, 218 !important;
+  --color-gray-900: 245, 245, 245 !important;
+}
+
+html[data-al-theme="kintsugi"], html[data-al-theme="kintsugi"] body, body[data-al-theme="kintsugi"] {
+  --al-bg-hex: #141414;
+  --al-surface-hex: #1E1E1E;
+  --al-input-hex: #282828;
+  --al-footer-hex: #0E0E0E;
+  --al-border-color: rgba(223, 198, 155, 0.16);
+  --al-accent-rgb: 223, 198, 155;
+  --al-accent-dim-rgb: 196, 168, 121;
+  --al-veil-rgb: 20, 20, 20;
+  --color-background: 20, 20, 20 !important;
+  --color-foreground: 30, 30, 30 !important;
+  --color-foreground-grey: 40, 40, 40 !important;
+  --color-foreground-grey-dark: 50, 49, 46 !important;
+  --color-foreground-blue: 40, 39, 36 !important;
+  --color-foreground-blue-dark: 24, 24, 24 !important;
+  --color-background-blue-dark: 14, 14, 14 !important;
+  --color-overlay: 14, 14, 14 !important;
+  --color-shadow: 8, 8, 8 !important;
+  --color-shadow-dark: 4, 4, 4 !important;
+  --color-shadow-blue: 8, 8, 8 !important;
+  --color-text: 255, 249, 240 !important;
+  --color-text-light: 200, 194, 184 !important;
+  --color-text-lighter: 155, 149, 140 !important;
+  --color-blue: 223, 198, 155 !important;
+  --color-blue-dim: 196, 168, 121 !important;
+  --color-gray-400: 76, 73, 68 !important;
+  --color-gray-600: 155, 149, 140 !important;
+  --color-gray-700: 196, 190, 180 !important;
+  --color-gray-800: 228, 222, 212 !important;
+  --color-gray-900: 255, 249, 240 !important;
+}
+
+html[data-al-theme="glacier"], html[data-al-theme="glacier"] body, body[data-al-theme="glacier"] {
+  --al-bg-hex: #0F141B;
+  --al-surface-hex: #171F29;
+  --al-input-hex: #202B38;
+  --al-footer-hex: #0B0F15;
+  --al-border-color: rgba(125, 211, 232, 0.16);
+  --al-accent-rgb: 125, 211, 232;
+  --al-accent-dim-rgb: 87, 179, 204;
+  --al-veil-rgb: 15, 20, 27;
+  --color-background: 15, 20, 27 !important;
+  --color-foreground: 23, 31, 41 !important;
+  --color-foreground-grey: 32, 43, 56 !important;
+  --color-foreground-grey-dark: 41, 54, 70 !important;
+  --color-foreground-blue: 30, 42, 56 !important;
+  --color-foreground-blue-dark: 18, 25, 34 !important;
+  --color-background-blue-dark: 11, 15, 21 !important;
+  --color-overlay: 11, 15, 21 !important;
+  --color-shadow: 6, 9, 14 !important;
+  --color-shadow-dark: 4, 6, 10 !important;
+  --color-shadow-blue: 6, 9, 14 !important;
+  --color-text: 232, 241, 248 !important;
+  --color-text-light: 167, 186, 203 !important;
+  --color-text-lighter: 122, 144, 164 !important;
+  --color-blue: 125, 211, 232 !important;
+  --color-blue-dim: 87, 179, 204 !important;
+  --color-gray-400: 62, 79, 96 !important;
+  --color-gray-600: 122, 144, 164 !important;
+  --color-gray-700: 167, 186, 203 !important;
+  --color-gray-800: 204, 219, 232 !important;
+  --color-gray-900: 232, 241, 248 !important;
+}
+
+html[data-al-theme="crimson"], html[data-al-theme="crimson"] body, body[data-al-theme="crimson"] {
+  --al-bg-hex: #120D0F;
+  --al-surface-hex: #1C1417;
+  --al-input-hex: #261B1F;
+  --al-footer-hex: #0C080A;
+  --al-border-color: rgba(240, 84, 84, 0.18);
+  --al-accent-rgb: 240, 84, 84;
+  --al-accent-dim-rgb: 201, 62, 67;
+  --al-veil-rgb: 18, 13, 15;
+  --color-background: 18, 13, 15 !important;
+  --color-foreground: 28, 20, 23 !important;
+  --color-foreground-grey: 38, 27, 31 !important;
+  --color-foreground-grey-dark: 49, 35, 40 !important;
+  --color-foreground-blue: 38, 27, 31 !important;
+  --color-foreground-blue-dark: 22, 16, 18 !important;
+  --color-background-blue-dark: 12, 8, 10 !important;
+  --color-overlay: 12, 8, 10 !important;
+  --color-shadow: 8, 5, 6 !important;
+  --color-shadow-dark: 5, 3, 4 !important;
+  --color-shadow-blue: 8, 5, 6 !important;
+  --color-text: 247, 236, 238 !important;
+  --color-text-light: 197, 174, 179 !important;
+  --color-text-lighter: 150, 125, 131 !important;
+  --color-blue: 240, 84, 84 !important;
+  --color-blue-dim: 201, 62, 67 !important;
+  --color-gray-400: 78, 58, 63 !important;
+  --color-gray-600: 150, 125, 131 !important;
+  --color-gray-700: 194, 170, 175 !important;
+  --color-gray-800: 226, 208, 212 !important;
+  --color-gray-900: 247, 236, 238 !important;
 }
 
 html[data-al-theme="sticky"], html[data-al-theme="sticky"] body, body[data-al-theme="sticky"] {

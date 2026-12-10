@@ -22,6 +22,10 @@ object CustomThemeId {
     const val VELVET = "velvet"
     const val UMI = "umi"
     const val CYBER = "cybermatcha"
+    const val MONO = "mono"
+    const val KINTSUGI = "kintsugi"
+    const val GLACIER = "glacier"
+    const val CRIMSON = "crimson"
     const val STICKY = "sticky"
     const val PAPER = "paper"
     const val MATCHA = "matcha"
@@ -111,6 +115,38 @@ data class SyncedAniListTheme(
                 glassArgb = 0x990D120F.toInt(),
                 isDark = true,
                 customThemeId = CustomThemeId.CYBER,
+            )
+            CustomThemeId.MONO -> SyncedAniListTheme(
+                backgroundArgb = 0xFF101010.toInt(),
+                surfaceArgb = 0xFF1A1A1A.toInt(),
+                primaryArgb = 0xFFEEEEEE.toInt(),
+                glassArgb = 0x99131313.toInt(),
+                isDark = true,
+                customThemeId = CustomThemeId.MONO,
+            )
+            CustomThemeId.KINTSUGI, "midnight" -> SyncedAniListTheme(
+                backgroundArgb = 0xFF141414.toInt(),
+                surfaceArgb = 0xFF1E1E1E.toInt(),
+                primaryArgb = 0xFFDFC69B.toInt(),
+                glassArgb = 0x99161616.toInt(),
+                isDark = true,
+                customThemeId = CustomThemeId.KINTSUGI,
+            )
+            CustomThemeId.GLACIER -> SyncedAniListTheme(
+                backgroundArgb = 0xFF0F141B.toInt(),
+                surfaceArgb = 0xFF171F29.toInt(),
+                primaryArgb = 0xFF7DD3E8.toInt(),
+                glassArgb = 0x99111821.toInt(),
+                isDark = true,
+                customThemeId = CustomThemeId.GLACIER,
+            )
+            CustomThemeId.CRIMSON -> SyncedAniListTheme(
+                backgroundArgb = 0xFF120D0F.toInt(),
+                surfaceArgb = 0xFF1C1417.toInt(),
+                primaryArgb = 0xFFF05454.toInt(),
+                glassArgb = 0x99150E11.toInt(),
+                isDark = true,
+                customThemeId = CustomThemeId.CRIMSON,
             )
             CustomThemeId.STICKY -> SyncedAniListTheme(
                 backgroundArgb = 0xFFFBF7EC.toInt(),

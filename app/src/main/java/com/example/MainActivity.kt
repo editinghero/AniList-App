@@ -148,7 +148,9 @@ class MainActivity : ComponentActivity() {
             if (createdWebView.url.isNullOrBlank()) {
                 createdWebView.loadUrl(initialUrl)
             }
+            viewModel.onRouteChanged(createdWebView.url ?: initialUrl)
         } else {
+            viewModel.onRouteChanged(initialUrl)
             createdWebView.loadUrl(initialUrl)
         }
 
