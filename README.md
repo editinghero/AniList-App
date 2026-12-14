@@ -2,7 +2,7 @@
 
 A lightweight, native-feeling Android wrapper app for [AniList](https://anilist.co) built with Kotlin and Jetpack Compose, featuring floating frosted-glass navigation, custom themes, dynamic theme-colored app icons, and **tactile haptics.**
 
-> It's not a custom app, just a wrapper like a chrome tab but with extra feature and native app feel
+> It's not a custom vibe coded app, just a wrapper like a chrome tab but with extra feature and native app feel
 
 ---
 
@@ -95,7 +95,7 @@ app/build/outputs/apk/debug/app-debug.apk
 ---
 ---
 
-70% AI coded - 30% Made with ♥️
+10% AI coded - 70% Reused from [Koka Wrapper](https://github.com/editinghero/Koka/tree/main/kokaAndroidWrapper) - 10% Custom for this
 
 ----
 > Check out my custom anime all in one dashboard with various feature based - [Koka](https://GitHub.com/editinghero/koka/)
