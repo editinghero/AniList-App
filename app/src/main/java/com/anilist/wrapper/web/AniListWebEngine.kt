@@ -140,7 +140,7 @@ class AniListWebEngine(
         }.getOrDefault("")
         if (css.isBlank()) "" else {
             val q = JSONObject.quote(css)
-            "(function(){if(window.top!==window.self)return;function a(){var p=document.head||document.documentElement;if(!p){document.addEventListener('DOMContentLoaded',a,{once:true});return;}var id='anilist-native-css',e=document.getElementById(id);if(!e){e=document.createElement('style');e.id=id;p.appendChild(e);}if(e.textContent!==$q)e.textContent=$q;}a();})();"
+            "(function(){if(window.top!==window.self)return;function a(){var p=document.head||document.documentElement;if(!p){document.addEventListener('DOMContentLoaded',a,{once:true});return;}var id='anilist-native-css',e=document.getElementById(id);if(!e){e=document.createElement('style');e.id=id;p.appendChild(e);}if(e.textContent!==$q)e.textContent=$q;}window.__alEnsureCss=a;a();})();"
         }
     }
 
@@ -266,7 +266,7 @@ class AniListWebEngine(
                         injectAssets(view, forceStateSync = false)
                     } else {
                         view.evaluateJavascript(
-                            "if(window.__alRehydrate){window.__alRehydrate();}",
+                            "if(window.__alEnsureCss){window.__alEnsureCss();}if(window.__alRehydrate){window.__alRehydrate();}",
                             null,
                         )
                     }

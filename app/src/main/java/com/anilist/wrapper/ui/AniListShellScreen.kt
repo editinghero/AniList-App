@@ -232,12 +232,12 @@ fun AniListShellScreen(
 
         AnimatedVisibility(
             visible = showTopPillNow,
-            enter = fadeIn(animationSpec = tween(180)) + slideInVertically(
-                animationSpec = tween(220),
+            enter = fadeIn(animationSpec = tween(140)) + slideInVertically(
+                animationSpec = tween(160),
                 initialOffsetY = { -it },
             ),
-            exit = fadeOut(animationSpec = tween(150)) + slideOutVertically(
-                animationSpec = tween(200),
+            exit = fadeOut(animationSpec = tween(100)) + slideOutVertically(
+                animationSpec = tween(160),
                 targetOffsetY = { -it },
             ),
             modifier = Modifier
@@ -277,12 +277,12 @@ fun AniListShellScreen(
 
         AnimatedVisibility(
             visible = showBottomPillNow,
-            enter = fadeIn(animationSpec = tween(180)) + slideInVertically(
-                animationSpec = tween(220),
+            enter = fadeIn(animationSpec = tween(140)) + slideInVertically(
+                animationSpec = tween(160),
                 initialOffsetY = { it },
             ),
-            exit = fadeOut(animationSpec = tween(150)) + slideOutVertically(
-                animationSpec = tween(200),
+            exit = fadeOut(animationSpec = tween(100)) + slideOutVertically(
+                animationSpec = tween(160),
                 targetOffsetY = { it },
             ),
             modifier = Modifier

@@ -508,6 +508,7 @@ if (el.style.height !== h) el.style.height = h;
 if (el.classList.contains('al-pill-disabled')) {
 el.classList.add('al-pill-hidden');
 el.classList.remove('al-pill-disabled');
+void el.offsetWidth;
 }
 el.classList.remove('al-pill-hidden');
 return;
@@ -529,7 +530,7 @@ bottomDisableTimer = null;
 if (el.classList.contains('al-pill-hidden')) {
 el.classList.add('al-pill-disabled');
 }
-}, 200);
+}, 160);
 if (isTop) {
 topDisableTimer = timer;
 } else {
@@ -918,11 +919,15 @@ document.body ? document.body.scrollTop : 0
 function setTopBarScrollVisible(visible, force) {
 if (!force && visible === lastTopBarScrollVisible) return;
 lastTopBarScrollVisible = visible;
-syncBlurVisibilityImmediate(visible);
 var bridge = getBridge();
 if (bridge && typeof bridge.onTopBarScrollChanged === 'function') {
 bridge.onTopBarScrollChanged(visible);
 }
+requestAnimationFrame(function () {
+if (lastTopBarScrollVisible === visible) {
+syncBlurVisibilityImmediate(visible);
+}
+});
 }
 function resetScrollBarState() {
 lastScrollY = getVerticalScrollTop();
