@@ -1,5 +1,8 @@
-package com.example.ui
+package com.anilist.wrapper.ui
 
+import android.content.Context
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.compose.animation.AnimatedVisibility
@@ -71,12 +74,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import com.example.R
-import com.example.ui.theme.AniListBootBlack
-import com.example.web.AniListPageState
-import com.example.web.AniListUiState
-import com.example.web.AniTab
-import com.example.web.BlurPillRect
+import com.anilist.wrapper.R
+import com.anilist.wrapper.ui.theme.AniListBootBlack
+import com.anilist.wrapper.web.AniListPageState
+import com.anilist.wrapper.web.AniListUiState
+import com.anilist.wrapper.web.AniTab
+import com.anilist.wrapper.web.BlurPillRect
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
@@ -175,37 +179,40 @@ fun AniListShellScreen(
                 val webView = webViewProvider()
                 (webView.parent as? ViewGroup)?.removeView(webView)
 
-                SwipeRefreshLayout(context).apply {
+                SmartRefreshLayout(context).apply {
                     layoutParams = ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT,
                     )
-                    setBackgroundColor(uiState.syncedTheme.backgroundArgb)
-                    setProgressBackgroundColorSchemeColor(uiState.syncedTheme.surfaceArgb)
-                    setColorSchemeColors(uiState.syncedTheme.primaryArgb)
-                    setProgressViewOffset(false, refreshStartPx, refreshEndPx)
+                    applyAppearance(
+                        bg = uiState.syncedTheme.backgroundArgb,
+                        surface = uiState.syncedTheme.surfaceArgb,
+                        primary = uiState.syncedTheme.primaryArgb,
+                        startPx = refreshStartPx,
+                        endPx = refreshEndPx,
+                    )
                     setOnChildScrollUpCallback { _, _ ->
                         !latestCanPull.value || webView.scrollY > 0
                     }
-                    setOnRefreshListener {
-                        onRefresh()
-                    }
+                    setOnRefreshListener { onRefresh() }
                     addView(webView)
                 }
             },
             update = { swipeLayout ->
-                swipeLayout.setBackgroundColor(uiState.syncedTheme.backgroundArgb)
-                swipeLayout.setProgressBackgroundColorSchemeColor(uiState.syncedTheme.surfaceArgb)
-                swipeLayout.setColorSchemeColors(uiState.syncedTheme.primaryArgb)
-                swipeLayout.setProgressViewOffset(false, refreshStartPx, refreshEndPx)
-
-                val childWebView = swipeLayout.getChildAt(0) as? WebView
-                childWebView?.setBackgroundColor(uiState.syncedTheme.backgroundArgb)
-
+                swipeLayout.applyAppearance(
+                    bg = uiState.syncedTheme.backgroundArgb,
+                    surface = uiState.syncedTheme.surfaceArgb,
+                    primary = uiState.syncedTheme.primaryArgb,
+                    startPx = refreshStartPx,
+                    endPx = refreshEndPx,
+                )
                 if (swipeLayout.isRefreshing != uiState.isRefreshing) {
                     swipeLayout.isRefreshing = uiState.isRefreshing
                 }
-                swipeLayout.isEnabled = uiState.pageState !is AniListPageState.Error
+                val shouldEnable = uiState.pageState !is AniListPageState.Error
+                if (swipeLayout.isEnabled != shouldEnable) {
+                    swipeLayout.isEnabled = shouldEnable
+                }
             },
         )
 
@@ -516,5 +523,83 @@ private fun AniListOfflineScreen(
                 )
             }
         }
+    }
+}
+
+private class SmartRefreshLayout(context: Context) : SwipeRefreshLayout(context) {
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private val density = context.resources.displayMetrics.density
+    private val pullStartPx = maxOf(touchSlop * 2.5f, density * 30f)
+    private var startX = 0f
+    private var startY = 0f
+    private var dragMode = 0
+    private var lastBg = Int.MIN_VALUE
+    private var lastSurface = Int.MIN_VALUE
+    private var lastPrimary = Int.MIN_VALUE
+    private var lastStartPx = Int.MIN_VALUE
+    private var lastEndPx = Int.MIN_VALUE
+
+    init {
+        setDistanceToTriggerSync((density * 116f).roundToInt())
+        setSlingshotDistance((density * 150f).roundToInt())
+    }
+
+    fun applyAppearance(bg: Int, surface: Int, primary: Int, startPx: Int, endPx: Int) {
+        if (bg != lastBg) {
+            lastBg = bg
+            setBackgroundColor(bg)
+            (getChildAt(0) as? WebView)?.setBackgroundColor(bg)
+        }
+        if (surface != lastSurface) {
+            lastSurface = surface
+            setProgressBackgroundColorSchemeColor(surface)
+        }
+        if (primary != lastPrimary) {
+            lastPrimary = primary
+            setColorSchemeColors(primary)
+        }
+        if (startPx != lastStartPx || endPx != lastEndPx) {
+            lastStartPx = startPx
+            lastEndPx = endPx
+            setProgressViewOffset(false, startPx, endPx)
+        }
+    }
+
+    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        if (!isEnabled) return false
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                startX = ev.x
+                startY = ev.y
+                dragMode = 0
+                return super.onInterceptTouchEvent(ev)
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (dragMode == 1) return false
+                val dx = abs(ev.x - startX)
+                val dy = ev.y - startY
+                val ady = abs(dy)
+                if (dragMode == 0) {
+                    if (dx > touchSlop && dx > ady * 0.65f) {
+                        dragMode = 1
+                        return false
+                    }
+                    if (ady > touchSlop && dy < 0f) {
+                        dragMode = 1
+                        return false
+                    }
+                    if (dy < pullStartPx || dy <= dx * 1.5f) {
+                        return false
+                    }
+                    dragMode = 2
+                }
+                return super.onInterceptTouchEvent(ev)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                dragMode = 0
+                return super.onInterceptTouchEvent(ev)
+            }
+        }
+        return super.onInterceptTouchEvent(ev)
     }
 }

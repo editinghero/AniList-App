@@ -1,4 +1,4 @@
-package com.example.ui
+package com.anilist.wrapper.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -71,21 +71,21 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.example.R
-import com.example.ui.theme.AniListInkLight
-import com.example.ui.theme.AniListSoftTextDark
-import com.example.ui.theme.AniListSoftTextLight
-import com.example.ui.theme.AniListWhite
-import com.example.ui.theme.GlassActionBgDark
-import com.example.ui.theme.GlassActionBgLight
-import com.example.ui.theme.GlassActivePillDark
-import com.example.ui.theme.GlassActivePillLight
-import com.example.ui.theme.GlassBorderDark
-import com.example.ui.theme.GlassBorderLight
-import com.example.ui.theme.SoraFontFamily
-import com.example.web.AniListHaptics
-import com.example.web.AniTab
-import com.example.web.BlurPillRect
+import com.anilist.wrapper.R
+import com.anilist.wrapper.ui.theme.AniListInkLight
+import com.anilist.wrapper.ui.theme.AniListSoftTextDark
+import com.anilist.wrapper.ui.theme.AniListSoftTextLight
+import com.anilist.wrapper.ui.theme.AniListWhite
+import com.anilist.wrapper.ui.theme.GlassActionBgDark
+import com.anilist.wrapper.ui.theme.GlassActionBgLight
+import com.anilist.wrapper.ui.theme.GlassActivePillDark
+import com.anilist.wrapper.ui.theme.GlassActivePillLight
+import com.anilist.wrapper.ui.theme.GlassBorderDark
+import com.anilist.wrapper.ui.theme.GlassBorderLight
+import com.anilist.wrapper.ui.theme.SoraFontFamily
+import com.anilist.wrapper.web.AniListHaptics
+import com.anilist.wrapper.web.AniTab
+import com.anilist.wrapper.web.BlurPillRect
 
 @Composable
 fun FloatingAniListTopBar(

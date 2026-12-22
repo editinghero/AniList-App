@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-  namespace = "com.example"
+  namespace = "com.anilist.wrapper"
   compileSdk = 36
 
   defaultConfig {
     applicationId = "com.anilist.wrapper"
     minSdk = 24
     targetSdk = 36
-    versionCode = 39
-    versionName = "3.9"
+    versionCode = 45
+    versionName = "4.5"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

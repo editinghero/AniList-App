@@ -1,4 +1,4 @@
-package com.example.web
+package com.anilist.wrapper.web
 
 import android.app.Application
 import android.net.Uri
@@ -309,7 +309,7 @@ class AniListWebViewModel(application: Application) : AndroidViewModel(applicati
 
     fun onProgressChanged(progress: Int) {
         val clamped = progress.coerceIn(0, 100)
-        _uiState.update { it.copy(loadProgress = clamped) }
+        _uiState.update { if (it.loadProgress == clamped) it else it.copy(loadProgress = clamped) }
         if (clamped >= 70 && _uiState.value.pageState is AniListPageState.InitialLoading) {
             scheduleRevealAfterMinSplash()
         }
@@ -378,7 +378,7 @@ class AniListWebViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun onPullToRefreshGateChanged(canPull: Boolean) {
-        _uiState.update { it.copy(canPullToRefresh = canPull) }
+        _uiState.update { if (it.canPullToRefresh == canPull) it else it.copy(canPullToRefresh = canPull) }
     }
 
     fun onRefreshTriggered() {

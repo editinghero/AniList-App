@@ -1,4 +1,4 @@
-package com.example.web
+package com.anilist.wrapper.web
 
 import android.content.ContentValues
 import android.content.Context

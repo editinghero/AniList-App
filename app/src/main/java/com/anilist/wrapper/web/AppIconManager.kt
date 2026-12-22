@@ -1,15 +1,13 @@
-package com.example.web
+package com.anilist.wrapper.web
 
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 
 object AppIconManager {
-
-    private const val ALIAS_PACKAGE = "com.example"
     private const val DEFAULT_ALIAS = "LauncherDefault"
 
-    private val themeToAlias: Map<String, String> = mapOf(
+    private val themeToAlias = mapOf(
         CustomThemeId.NONE to DEFAULT_ALIAS,
         CustomThemeId.AMOLED to "LauncherAmoled",
         CustomThemeId.CATPPUCCIN to "LauncherCatppuccin",
@@ -35,7 +33,7 @@ object AppIconManager {
         CustomThemeId.SNAX_BOX to "LauncherPastel",
     )
 
-    private val allAliases: List<String> = themeToAlias.values.distinct()
+    private val allAliases = themeToAlias.values.distinct()
 
     @Volatile
     private var pendingThemeId: String? = null
@@ -45,36 +43,28 @@ object AppIconManager {
     }
 
     fun applyPendingIconIfNeeded(context: Context) {
-        val desiredTheme = pendingThemeId ?: return
-        val targetAlias = themeToAlias[desiredTheme] ?: DEFAULT_ALIAS
+        val desired = pendingThemeId ?: return
+        val targetAlias = themeToAlias[desired] ?: DEFAULT_ALIAS
         val pm = context.packageManager
         val pkg = context.packageName
-
-        val targetComponent = ComponentName(pkg, "$ALIAS_PACKAGE.$targetAlias")
-        val targetActive = isAliasActive(pm, targetComponent, targetAlias == DEFAULT_ALIAS)
-
+        val target = ComponentName(pkg, "$pkg.$targetAlias")
+        val targetActive = isAliasActive(pm, target, targetAlias == DEFAULT_ALIAS)
         val activeOthers = allAliases.filter { alias ->
-            if (alias == targetAlias) return@filter false
-            val comp = ComponentName(pkg, "$ALIAS_PACKAGE.$alias")
-            isAliasActive(pm, comp, alias == DEFAULT_ALIAS)
+            alias != targetAlias && isAliasActive(pm, ComponentName(pkg, "$pkg.$alias"), alias == DEFAULT_ALIAS)
         }
-
-        if (targetActive && activeOthers.isEmpty()) {
-            return
-        }
+        if (targetActive && activeOthers.isEmpty()) return
 
         runCatching {
             if (!targetActive) {
                 pm.setComponentEnabledSetting(
-                    targetComponent,
+                    target,
                     PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
                     PackageManager.DONT_KILL_APP,
                 )
             }
             for (alias in activeOthers) {
-                val comp = ComponentName(pkg, "$ALIAS_PACKAGE.$alias")
                 pm.setComponentEnabledSetting(
-                    comp,
+                    ComponentName(pkg, "$pkg.$alias"),
                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                     PackageManager.DONT_KILL_APP,
                 )
@@ -82,11 +72,7 @@ object AppIconManager {
         }
     }
 
-    private fun isAliasActive(
-        pm: PackageManager,
-        component: ComponentName,
-        isDefault: Boolean,
-    ): Boolean {
+    private fun isAliasActive(pm: PackageManager, component: ComponentName, isDefault: Boolean): Boolean {
         val state = runCatching { pm.getComponentEnabledSetting(component) }
             .getOrDefault(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
         return state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||

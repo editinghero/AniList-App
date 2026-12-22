@@ -1,4 +1,4 @@
-package com.example
+package com.anilist.wrapper
 
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -28,17 +28,17 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import com.example.ui.AniListShellScreen
-import com.example.ui.theme.AniListTheme
-import com.example.web.AniListHaptics
-import com.example.web.AniListPageState
-import com.example.web.AniListSiteConfig
-import com.example.web.AniListWebEngine
-import com.example.web.AniListWebViewModel
-import com.example.web.AniTab
-import com.example.web.AppIconManager
-import com.example.web.BlobDownloadSaver
-import com.example.web.LinkPolicy
+import com.anilist.wrapper.ui.AniListShellScreen
+import com.anilist.wrapper.ui.theme.AniListTheme
+import com.anilist.wrapper.web.AniListHaptics
+import com.anilist.wrapper.web.AniListPageState
+import com.anilist.wrapper.web.AniListSiteConfig
+import com.anilist.wrapper.web.AniListWebEngine
+import com.anilist.wrapper.web.AniListWebViewModel
+import com.anilist.wrapper.web.AniTab
+import com.anilist.wrapper.web.AppIconManager
+import com.anilist.wrapper.web.BlobDownloadSaver
+import com.anilist.wrapper.web.LinkPolicy
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -139,7 +139,6 @@ class MainActivity : ComponentActivity() {
             },
         )
 
-        webEngine.warmUp()
 
         val initialUrl = extractDeepLink(intent) ?: AniListSiteConfig.HOME_URL
         val createdWebView = getOrCreateWebView()
