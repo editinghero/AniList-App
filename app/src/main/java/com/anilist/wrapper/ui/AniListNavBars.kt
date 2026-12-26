@@ -1,6 +1,21 @@
 package com.anilist.wrapper.ui
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -528,6 +543,46 @@ fun FloatingAniListBottomBar(
     val badgeBorderColor = MaterialTheme.colorScheme.surface
     val unreadDotColor = if (isDark) Color(0xFFFF4D61) else Color(0xFFD93044)
 
+    // Sliding selection pill. Positions are in tab units: 0f = first tab.
+    val selectedIndex = tabs.indexOfFirst { it.tab == activeTab }
+    var dragPosition by remember { mutableStateOf<Float?>(null) }
+    val highlightedIndex = dragPosition?.roundToInt() ?: selectedIndex
+
+    val pillPosition = remember { Animatable(selectedIndex.coerceAtLeast(0).toFloat()) }
+    var pillHidden by remember { mutableStateOf(selectedIndex < 0) }
+    LaunchedEffect(selectedIndex, dragPosition) {
+        val target = dragPosition ?: selectedIndex.takeIf { it >= 0 }?.toFloat()
+        if (target == null) {
+            pillHidden = true
+        } else if (pillHidden) {
+            // Reappear in place instead of sliding in from a stale tab.
+            pillPosition.snapTo(target)
+            pillHidden = false
+        } else {
+            pillPosition.animateTo(
+                targetValue = target,
+                animationSpec = spring(
+                    dampingRatio = 0.78f,
+                    stiffness = if (dragPosition != null) Spring.StiffnessHigh else Spring.StiffnessMediumLow,
+                ),
+            )
+        }
+    }
+    val pillAlpha by animateFloatAsState(
+        targetValue = if (highlightedIndex >= 0) 1f else 0f,
+        animationSpec = tween(durationMillis = 150),
+        label = "nav_pill_alpha",
+    )
+    val pillLift by animateFloatAsState(
+        targetValue = if (dragPosition != null) 1f else 0f,
+        animationSpec = spring(stiffness = Spring.StiffnessMedium),
+        label = "nav_pill_lift",
+    )
+
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val latestSelectedIndex by rememberUpdatedState(selectedIndex)
+    val latestOnSelectTab by rememberUpdatedState(onSelectTab)
+
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -564,18 +619,64 @@ fun FloatingAniListBottomBar(
                 .background(glassFill)
                 .border(width = 0.75.dp, color = glassBorder, shape = CircleShape)
                 .padding(horizontal = 5.dp, vertical = 5.dp)
-                .testTag("floating_bottom_navbar"),
+                .testTag("floating_bottom_navbar")
+                .pointerInput(tabs, isRtl) {
+                    val gap = 2.dp.toPx()
+                    fun positionAt(x: Float): Float {
+                        val itemWidth = (size.width - gap * (tabs.size - 1)) / tabs.size
+                        val logicalX = if (isRtl) size.width - x else x
+                        return ((logicalX - itemWidth / 2f) / (itemWidth + gap))
+                            .coerceIn(0f, tabs.lastIndex.toFloat())
+                    }
+                    detectHorizontalDragGestures(
+                        onDragEnd = {
+                            val index = dragPosition?.roundToInt()
+                            if (index != null && index != latestSelectedIndex) {
+                                latestOnSelectTab(tabs[index].tab)
+                            }
+                            dragPosition = null
+                        },
+                        onDragCancel = { dragPosition = null },
+                        onHorizontalDrag = { change, _ ->
+                            change.consume()
+                            val next = positionAt(change.position.x)
+                            val previousIndex = dragPosition?.roundToInt() ?: latestSelectedIndex
+                            if (next.roundToInt() != previousIndex) {
+                                AniListHaptics.play(context, "tick", view)
+                            }
+                            dragPosition = next
+                        },
+                    )
+                }
+                .drawBehind {
+                    if (pillAlpha == 0f) return@drawBehind
+                    val gap = 2.dp.toPx()
+                    val itemWidth = (size.width - gap * (tabs.size - 1)) / tabs.size
+                    // Stretch slightly while moving, grow slightly while held.
+                    val stretch = itemWidth * (abs(pillPosition.velocity) * 0.02f).coerceAtMost(0.22f)
+                    val grow = 3.dp.toPx() * pillLift
+                    val width = itemWidth + stretch + grow * 2
+                    val height = size.height + grow * 2
+                    val start = pillPosition.value * (itemWidth + gap)
+                    val left = if (isRtl) size.width - start - itemWidth else start
+                    drawRoundRect(
+                        color = activePillFill,
+                        topLeft = Offset(left - (stretch / 2) - grow, -grow),
+                        size = Size(width, height),
+                        cornerRadius = CornerRadius(height / 2),
+                        alpha = pillAlpha,
+                    )
+                },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            tabs.forEach { spec ->
-                val isSelected = activeTab == spec.tab
+            tabs.forEachIndexed { index, spec ->
+                val isSelected = highlightedIndex == index
                 val badgeCount = if (spec.tab == AniTab.NOTIFICATION) unreadNotifications else 0
                 FloatingBottomNavItem(
                     spec = spec,
                     selected = isSelected,
                     accentColor = animatedAccent,
-                    activePillFill = activePillFill,
                     inactiveTint = inactiveTint,
                     activeLabelTint = activeLabelTint,
                     badgeBorderColor = badgeBorderColor,
@@ -597,7 +698,6 @@ private fun FloatingBottomNavItem(
     spec: NavTabSpec,
     selected: Boolean,
     accentColor: Color,
-    activePillFill: Color,
     inactiveTint: Color,
     activeLabelTint: Color,
     badgeBorderColor: Color,
@@ -625,11 +725,6 @@ private fun FloatingBottomNavItem(
         label = "nav_icon_scale",
     )
 
-    val pillBg by animateColorAsState(
-        targetValue = if (selected) activePillFill else Color.Transparent,
-        animationSpec = tween(durationMillis = 190),
-        label = "nav_pill_bg",
-    )
     val iconTint by animateColorAsState(
         targetValue = if (selected) accentColor else inactiveTint,
         animationSpec = tween(durationMillis = 180),
@@ -648,10 +743,9 @@ private fun FloatingBottomNavItem(
             .scale(containerScale)
             .heightIn(min = 50.dp)
             .clip(CircleShape)
-            .background(pillBg)
             .clickable(
                 interactionSource = interaction,
-                indication = ripple(bounded = true, color = accentColor),
+                indication = null,
                 onClickLabel = label,
                 onClick = onClick,
             )
