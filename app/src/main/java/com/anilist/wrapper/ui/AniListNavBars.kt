@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -545,25 +546,37 @@ fun FloatingAniListBottomBar(
 
     // Sliding selection pill. Positions are in tab units: 0f = first tab.
     val selectedIndex = tabs.indexOfFirst { it.tab == activeTab }
+    // dragPosition changes on every touch event, so composition must not read it
+    // directly. Only the draw phase does; composition sees the derived values.
     var dragPosition by remember { mutableStateOf<Float?>(null) }
-    val highlightedIndex = dragPosition?.roundToInt() ?: selectedIndex
+    var releasedFrom by remember { mutableStateOf<Float?>(null) }
+    val latestSelectedIndex by rememberUpdatedState(selectedIndex)
+    val isDragging by remember { derivedStateOf { dragPosition != null } }
+    val highlightedIndex by remember {
+        derivedStateOf { dragPosition?.roundToInt() ?: latestSelectedIndex }
+    }
 
     val pillPosition = remember { Animatable(selectedIndex.coerceAtLeast(0).toFloat()) }
     var pillHidden by remember { mutableStateOf(selectedIndex < 0) }
-    LaunchedEffect(selectedIndex, dragPosition) {
-        val target = dragPosition ?: selectedIndex.takeIf { it >= 0 }?.toFloat()
-        if (target == null) {
+    LaunchedEffect(selectedIndex, isDragging) {
+        // While held, the pill follows the finger with no animation.
+        if (isDragging) return@LaunchedEffect
+        releasedFrom?.let {
+            pillPosition.snapTo(it)
+            pillHidden = false
+            releasedFrom = null
+        }
+        if (selectedIndex < 0) {
             pillHidden = true
         } else if (pillHidden) {
-            // Reappear in place instead of sliding in from a stale tab.
-            pillPosition.snapTo(target)
+            pillPosition.snapTo(selectedIndex.toFloat())
             pillHidden = false
         } else {
             pillPosition.animateTo(
-                targetValue = target,
+                targetValue = selectedIndex.toFloat(),
                 animationSpec = spring(
-                    dampingRatio = 0.78f,
-                    stiffness = if (dragPosition != null) Spring.StiffnessHigh else Spring.StiffnessMediumLow,
+                    dampingRatio = 0.85f,
+                    stiffness = Spring.StiffnessMediumLow,
                 ),
             )
         }
@@ -574,13 +587,12 @@ fun FloatingAniListBottomBar(
         label = "nav_pill_alpha",
     )
     val pillLift by animateFloatAsState(
-        targetValue = if (dragPosition != null) 1f else 0f,
+        targetValue = if (isDragging) 1f else 0f,
         animationSpec = spring(stiffness = Spring.StiffnessMedium),
         label = "nav_pill_lift",
     )
 
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val latestSelectedIndex by rememberUpdatedState(selectedIndex)
     val latestOnSelectTab by rememberUpdatedState(onSelectTab)
 
     Box(
@@ -634,9 +646,13 @@ fun FloatingAniListBottomBar(
                             if (index != null && index != latestSelectedIndex) {
                                 latestOnSelectTab(tabs[index].tab)
                             }
+                            releasedFrom = dragPosition
                             dragPosition = null
                         },
-                        onDragCancel = { dragPosition = null },
+                        onDragCancel = {
+                            releasedFrom = dragPosition
+                            dragPosition = null
+                        },
                         onHorizontalDrag = { change, _ ->
                             change.consume()
                             val next = positionAt(change.position.x)
@@ -657,7 +673,8 @@ fun FloatingAniListBottomBar(
                     val grow = 3.dp.toPx() * pillLift
                     val width = itemWidth + stretch + grow * 2
                     val height = size.height + grow * 2
-                    val start = pillPosition.value * (itemWidth + gap)
+                    val position = dragPosition ?: releasedFrom ?: pillPosition.value
+                    val start = position * (itemWidth + gap)
                     val left = if (isRtl) size.width - start - itemWidth else start
                     drawRoundRect(
                         color = activePillFill,
